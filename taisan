@@ -1,0 +1,181 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#100706"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Jantar de Formatura | Sofia Souza</title><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><style>
+*{box-sizing:border-box}html{background:#090504;color:#f2e6d2;scroll-behavior:smooth}body{margin:0;font-family:Georgia,serif}main{width:min(100%,900px);margin:auto}section{position:relative;line-height:0}img{display:block;width:100%;height:auto}button.hot,a.hot{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:100px;touch-action:manipulation}button.hot:focus-visible,a.hot:focus-visible{outline:3px solid #fff4ca;outline-offset:3px}.cover{min-height:100svh;display:grid;align-items:center;transition:opacity .8s ease,transform .8s ease}.cover.closing{opacity:0;transform:scale(1.025);pointer-events:none}.cover [data-open]{left:11.8%;top:83%;width:35.3%;height:11.5%}.inside{animation:reveal 1s ease both}.inside[hidden],.cover[hidden]{display:none}.map{display:block;z-index:5;left:30%;top:78.5%;width:40%;height:14%;-webkit-tap-highlight-color:transparent}.rsvp{left:31.4%;top:74%;width:37%;height:12%}#notice{line-height:1.5;text-align:center;padding:12px 20px;color:#e8c991;font-size:15px}#notice[hidden]{display:none}@keyframes reveal{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.guest{position:absolute;left:10%;right:10%;top:43%;height:16%;display:grid;place-items:center;text-align:center;color:#e7c78a;font-style:italic;font-size:clamp(16px,4.1vw,38px);line-height:1.15;text-shadow:0 2px 4px #000;pointer-events:none}.rsvp:disabled{cursor:default}.confirmed-label{position:absolute;left:31.4%;top:74%;width:37%;height:12%;border-radius:100px;background:linear-gradient(170deg,#f8dfa2,#bc8c42);color:#231407;display:grid;place-items:center;text-align:center;font-size:clamp(10px,2vw,20px);line-height:1.1;font-weight:bold;pointer-events:none}.confirmed-label[hidden]{display:none} 
+button.hot{appearance:none;-webkit-appearance:none;padding:0;margin:0;line-height:1;z-index:6;opacity:1;-webkit-tap-highlight-color:transparent;background:linear-gradient(180deg,#f7dfa1 0%,#b78a42 48%,#e5bf76 100%);color:#211408;font-family:Georgia,serif;font-weight:bold;font-size:clamp(9px,2.5vw,25px);display:flex;align-items:center;justify-content:center;border:1px solid #d6b478;white-space:nowrap}button.hot:disabled{opacity:1;color:#211408;-webkit-text-fill-color:#211408}.cover [data-open]{left:12.2%;top:83.5%;width:34.5%;height:10.5%}.rsvp{left:31.5%;top:74.1%;width:37%;height:11.2%}.confirmed-label{z-index:7}.guest{z-index:4;top:43%;height:17%}
+
+/* Os botões visuais já estão incorporados aos PNGs do Canva. */
+:root { color-scheme: only light; }
+button.hot,button.hot:disabled { opacity:0; background:none; border:0; box-shadow:none; color:transparent; -webkit-text-fill-color:transparent; }
+button.hot:focus-visible {opacity:1; background:transparent; color:transparent; -webkit-text-fill-color:transparent; outline:3px solid #fff4ca;}
+
+/* Lista de presentes: áreas transparentes sobre os cartões do Canva. */
+#presentes{aspect-ratio:4/3;isolation:isolate;position:relative}#presentes img{width:100%;height:100%;object-fit:fill;pointer-events:none;position:relative;z-index:0}#presentes .gift-hit{position:absolute;z-index:20;pointer-events:auto;display:block;appearance:none;-webkit-appearance:none;background:transparent!important;border:0!important;box-shadow:none!important;color:transparent;padding:0;margin:0;opacity:1;border-radius:8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#presentes .gift-hit:focus-visible{outline:2px solid #f8dfa2;outline-offset:-2px}
+#gift-dialog{color:#f2e6d2;background:#140c09;border:1px solid #d6b478;border-radius:16px;width:min(92vw,440px);max-height:90vh;max-height:90dvh;overflow:auto;padding:24px;text-align:center;font-family:Georgia,serif;box-shadow:0 10px 60px #0009;color-scheme:dark}#gift-dialog::backdrop{background:#000c}#gift-dialog h2{font-size:26px;color:#d6b478;margin:8px 0}#gift-dialog p{line-height:1.45;margin:10px 0}#gift-dialog .gift-number{color:#d6b478;font-size:13px;letter-spacing:2px}#gift-dialog .gift-amount{font-size:32px;color:#eacb90;font-weight:bold}#gift-dialog .gift-details{border:1px solid #806336;border-radius:10px;padding:14px;margin:16px 0;line-height:1.5;overflow-wrap:anywhere}#gift-dialog .gift-details small{display:block;color:#d6b478;margin-top:8px}#gift-dialog button{appearance:none;-webkit-appearance:none;font: bold 14px Georgia,serif;cursor:pointer;min-height:44px;padding:10px 14px;border-radius:24px;border:1px solid #d6b478;touch-action:manipulation}#gift-copy{background:#d6b478;color:#160b06;-webkit-text-fill-color:#160b06;width:100%;margin-top:12px}#gift-close-bottom{background:transparent;color:#eacb90;-webkit-text-fill-color:#eacb90;width:100%}#gift-close{float:right;min-width:44px;background:transparent;color:#eacb90;-webkit-text-fill-color:#eacb90}#gift-dialog input{width:100%;font:inherit;padding:10px;background:#21130d;color:#fff;border:1px solid #806336;border-radius:6px}#gift-copy-status{font-size:13px;min-height:1.4em}#gift-dialog [hidden]{display:none!important}#gift-dialog hr{border:0;border-top:1px solid #806336;margin:16px 0}#gift-key{user-select:all;-webkit-user-select:all;font-size:14px}#gift-dialog .gift-sign{color:#d6b478;font-style:italic}
+/* Aviso de acesso independente das imagens originais. */
+#access-panel:has(#access-status[hidden]):has(#access-retry[hidden]){display:none}#access-status{line-height:1.45;text-align:center;padding:14px 20px;color:#e8c991;font-size:15px;margin:0}#access-status[hidden],#access-retry[hidden]{display:none}#access-retry{display:block;margin:0 auto 16px;padding:10px 20px;border-radius:24px;border:1px solid #d6b478;background:#171210;color:#e8c991;font:inherit;cursor:pointer}.cover{position:relative}.cover section{width:100%}
+
+/* Jantar: áreas clicáveis e formulário independente */
+#taisan-pages[hidden],#taisan-form [hidden],#taisan-dialog [hidden]{display:none!important}
+#taisan-pages section{position:relative}
+#taisan-map{left:24.414%;top:63.672%;width:51.172%;height:11.328%;z-index:8}
+#taisan-rsvp{left:24.414%;top:66.276%;width:51.172%;height:11.458%}
+#taisan-status{position:absolute;left:24.414%;top:66.276%;width:51.172%;height:11.458%;display:grid;place-items:center;background:linear-gradient(#f8dfa2,#bc8c42);color:#231407;border-radius:100px;font:bold clamp(10px,2.2vw,22px) Georgia;text-align:center;line-height:1.2;z-index:9;pointer-events:none;padding:0 4px}
+#taisan-status[hidden]{display:none}
+#taisan-when{color:#f6eee3;line-height:1.4;text-align:center;font-size:16px;margin:12px 0 18px}
+#taisan-when small{display:block;font-size:12px;font-style:italic;color:#d5ad70}
+#taisan-notice{padding:12px;text-align:center;line-height:1.5;color:#e8c991}
+#taisan-notice[hidden]{display:none}
+#taisan-dialog{width:min(92vw,520px);max-height:88vh;max-height:88dvh;overflow:auto;background:#160b0b;color:#f6eee3;border:1px solid #d5ad70;border-radius:16px;padding:22px;font-family:Georgia,serif;line-height:1.5;color-scheme:dark}
+#taisan-dialog::backdrop{background:#000c}
+#taisan-dialog h2{color:#d5ad70;text-align:center;margin:8px 0}
+#taisan-dialog fieldset{border:0;border-top:1px solid #806336;padding:12px 0;margin:14px 0;min-width:0}
+#taisan-dialog legend{color:#eacb90;font-weight:bold;padding:0 4px}
+#taisan-dialog label{display:flex;align-items:flex-start;gap:9px;padding:8px 0;cursor:pointer}
+#taisan-dialog input[type=radio]{accent-color:#d5ad70;flex-shrink:0;margin-top:5px}
+#taisan-dialog textarea{width:100%;padding:10px;color:#fff;background:#251512;border:1px solid #806336;border-radius:8px;font:inherit;resize:vertical}
+#taisan-dialog button{font: bold 15px Georgia,serif;min-height:44px;border:1px solid #d5ad70;border-radius:25px;padding:10px 16px;cursor:pointer}
+#taisan-submit{width:100%;background:#d5ad70;color:#170909}
+#taisan-submit:disabled{opacity:.6;cursor:wait}
+#taisan-close{float:right;color:#d5ad70;background:transparent}
+#taisan-feedback{color:#eacb90;font-size:14px}
+
+/* Áreas de toque ampliadas, sem alterar as artes. */
+.cover [data-open]{left:8%;top:79%;width:43%;height:19%}
+#map{left:27%;top:75%;width:46%;height:19%}
+#rsvp{left:27%;top:71%;width:46%;height:19%}
+#taisan-map{left:23%;top:62%;width:54%;height:15%}
+#taisan-rsvp{left:23%;top:65%;width:54%;height:15%}
+.cover{transition:opacity .16s ease,transform .16s ease}
+.inside{animation:reveal .18s ease both}
+button.hot:disabled{cursor:default}
+
+html{scroll-behavior:auto}body{min-height:100svh;display:grid;place-items:center}main{width:min(100%,900px,calc((100svh - 105px)*4/3));margin:auto;padding:0 0 8px}.page{width:100%;aspect-ratio:4/3;position:relative;line-height:0;cursor:pointer;touch-action:manipulation}.page[hidden],#nav[hidden],#access-panel[hidden],#time-update[hidden],#taisan-notice[hidden]{display:none!important}.page img{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-select:none}.page [data-open]{left:8%;top:79%;width:43%;height:19%;z-index:8}#taisan-map{left:23%;top:70.5%;width:54%;height:15%;z-index:8}#taisan-rsvp{left:23%;top:65%;width:54%;height:15%;z-index:8}#taisan-status{left:24.414%;top:66.276%;width:51.172%;height:11.458%}#nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;color:#e8c991;font-size:13px;line-height:1.2}#nav button{background:transparent;color:#e8c991;border:1px solid #806336;border-radius:22px;min-height:40px;padding:5px 14px;font:inherit;cursor:pointer;touch-action:manipulation}#nav button:disabled{opacity:.35;cursor:default}#nav-info{text-align:center}#time-update{color:#e8c991;text-align:center;padding:8px;font-size:14px;line-height:1.4}#access-panel{padding-bottom:0}#access-status{padding:8px 12px;font-size:13px}#taisan-notice{font-size:14px;padding:8px}#presentes .gift-hit{border-radius:3px}@media(max-width:480px) and (orientation:portrait){main{width:100%}#nav button{padding:5px 10px}#nav{gap:5px;padding:8px 6px}}@media(max-height:400px) and (orientation:landscape){main{width:min(100%,calc((100svh - 55px)*4/3))}#nav{padding:3px 6px}#nav button{min-height:30px}#nav-info{font-size:11px}}</style></head><body><main><section class="page" data-page="0"><img alt="Formatura em Direito — Dra. Sofia Souza" decoding="async" draggable="false" fetchpriority="high" height="768" src="1.png" width="1024"/><button aria-label="Abrir convite" class="hot" data-open="" disabled="">ABRIR CONVITE</button></section><section class="page" data-page="1" hidden=""><img alt="Entre livros, leis, noites mal dormidas e incontáveis desafios, chegou o momento de celebrar uma das conquistas mais importantes da minha vida. E quero compartilhar esse momento com você." data-src="2.png" decoding="async" draggable="false" height="768" width="1024"/></section><section class="page" data-page="2" hidden=""><img alt="Data e localização do jantar de formatura" decoding="async" draggable="false" height="768" id="dinner-date-art" width="1024"/><a aria-label="Ver localização do restaurante" class="hot" id="taisan-map" rel="noopener noreferrer" target="_blank"></a></section><section class="page" data-page="3" hidden=""><img alt="O jantar, água, refrigerantes e sucos serão oferecidos. Outras bebidas serão pagas individualmente." data-src="13.png" decoding="async" draggable="false" height="768" width="1024"/></section><section class="page" data-page="4" hidden=""><img alt="Confirmação de presença no jantar" data-src="14.png" decoding="async" draggable="false" height="768" width="1024"/><button aria-label="Confirmar presença no jantar" class="hot" disabled="" id="taisan-rsvp" type="button">Confirmar presença no jantar</button><div hidden="" id="taisan-status"></div></section><section aria-label="Dos Pedidos da Formanda" class="page" data-page="5" hidden="" id="presentes"><img alt="Lista de presentes simbólicos — escolha um dos 16 pedidos para revelar o valor." data-src="6.png" decoding="async" draggable="false" height="768" width="1024"/><button aria-label="Deferir pedido 1" class="gift-hit" data-gift="0" style="left:3.2226562%;top:10.1562500%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 2" class="gift-hit" data-gift="1" style="left:26.8554688%;top:10.1562500%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 3" class="gift-hit" data-gift="2" style="left:50.4882812%;top:10.1562500%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 4" class="gift-hit" data-gift="3" style="left:74.1210938%;top:10.1562500%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 5" class="gift-hit" data-gift="4" style="left:3.2226562%;top:29.8177083%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 6" class="gift-hit" data-gift="5" style="left:26.8554688%;top:29.8177083%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 7" class="gift-hit" data-gift="6" style="left:50.4882812%;top:29.8177083%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 8" class="gift-hit" data-gift="7" style="left:74.1210938%;top:29.8177083%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 9" class="gift-hit" data-gift="8" style="left:3.2226562%;top:49.4791667%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 10" class="gift-hit" data-gift="9" style="left:26.8554688%;top:49.4791667%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 11" class="gift-hit" data-gift="10" style="left:50.4882812%;top:49.4791667%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 12" class="gift-hit" data-gift="11" style="left:74.1210938%;top:49.4791667%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 13" class="gift-hit" data-gift="12" style="left:3.2226562%;top:69.1406250%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 14" class="gift-hit" data-gift="13" style="left:26.8554688%;top:69.1406250%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 15" class="gift-hit" data-gift="14" style="left:50.4882812%;top:69.1406250%;width:22.6562500%;height:18.8802083%" type="button"></button><button aria-label="Deferir pedido 16" class="gift-hit" data-gift="15" style="left:74.1210938%;top:69.1406250%;width:22.6562500%;height:18.8802083%" type="button"></button></section><section class="page" data-page="6" hidden=""><img alt="Agradecimentos. Com carinho, Dra. Sofia Souza." data-src="7.png" decoding="async" draggable="false" height="768" width="1024"/></section><section class="page" data-page="7" hidden=""><img alt="Espaço reservado para fotografia." data-src="8.png" decoding="async" draggable="false" height="768" width="1024"/></section><div id="access-panel"><p id="access-status" role="status" aria-live="polite">Validando seu convite…</p><button id="access-retry" type="button" hidden>Tentar novamente</button></div><div id="time-update" hidden role="status"></div><div id="taisan-notice" role="status" hidden></div><nav id="nav" aria-label="Navegação do convite" hidden><button type="button" id="prev">‹ Voltar</button><div id="nav-info" aria-live="polite"></div><button type="button" id="next">Avançar ›</button></nav><div id="taisan-pages" hidden></div></main><dialog aria-labelledby="taisan-heading" id="taisan-dialog">
+<button aria-label="Fechar" id="taisan-close" type="button">✕</button>
+<div style="clear:both;text-align:center;color:#d5ad70;font-size:30px;font-style:italic">SS</div>
+<h2 id="taisan-heading">Confirmação do jantar</h2>
+<p id="taisan-guest" style="text-align:center;color:#eacb90"></p>
+<div id="taisan-when"><span id="taisan-date"></span> · <strong id="taisan-time"></strong><small>Horário previsto.</small></div>
+<p>Para organizar nossa comemoração, peço que responda às perguntas abaixo.</p>
+<form id="taisan-form">
+<fieldset><legend>Você estará presente no jantar?</legend>
+<label><input name="presenca" required="" type="radio" value="sim"/>Sim, estarei presente.</label>
+<label><input name="presenca" required="" type="radio" value="nao"/>Infelizmente, não poderei comparecer.</label></fieldset>
+<div hidden="" id="taisan-questions">
+<fieldset><legend>Possui alguma alergia ou restrição alimentar?</legend>
+<label><input name="alergia" type="radio" value="nao"/>Não.</label>
+<label><input name="alergia" type="radio" value="mar"/>Sim, a peixes ou frutos do mar.</label>
+<label><input name="alergia" type="radio" value="outra"/>Sim, outra restrição alimentar.</label>
+<label><input name="alergia" type="radio" value="ambas"/>Sim, ambas.</label>
+<label><input name="alergia" type="radio" value="privado"/>Prefiro informar pessoalmente.</label>
+<div hidden="" id="taisan-detail"><label for="taisan-spec">Por gentileza, especifique.</label><textarea id="taisan-spec" maxlength="500" name="especificacao" placeholder="Informe os alimentos ou ingredientes..." rows="3"></textarea></div></fieldset>
+<fieldset><legend>Pretende consumir bebidas alcoólicas durante o jantar?</legend>
+<label><input name="alcool" type="radio" value="sim"/>Sim.</label>
+<label><input name="alcool" type="radio" value="nao"/>Não.</label>
+<label><input name="alcool" type="radio" value="talvez"/>Ainda não sei.</label></fieldset>
+</div>
+<p style="font-size:13px;color:#d5ad70">As informações serão utilizadas exclusivamente para a organização do jantar.</p>
+<p aria-live="polite" id="taisan-feedback" role="status"></p>
+<button id="taisan-submit" type="submit">REGISTRAR RESPOSTA</button>
+</form></dialog><dialog aria-labelledby="gift-heading" id="gift-dialog"><button aria-label="Fechar" id="gift-close" type="button">✕</button><div aria-hidden="true" style="clear:both;font-size:32px;color:#d6b478">⚖</div><h2 id="gift-heading">PEDIDO DEFERIDO</h2><p class="gift-number" id="gift-number"></p><p id="gift-name"></p><hr/><p>Valor da contribuição voluntária</p><p class="gift-amount" id="gift-amount"></p><div hidden="" id="gift-free"><label for="gift-value">Escolha o valor (mínimo R$ 50,00)</label><input id="gift-value" inputmode="decimal" min="50" step="0.01" type="number" value="50"/></div><div class="gift-details"><small>BENEFICIÁRIA</small>SOFIA DE SOUZA CERQUEIRA<small>INSTITUIÇÃO BANCÁRIA</small>Banco do Brasil<small>CHAVE PIX ALEATÓRIA</small><div id="gift-key">585bd3f2-d569-48de-afa8-780875b02e2b</div><button id="gift-copy" type="button">COPIAR CHAVE PIX</button><p aria-live="polite" id="gift-copy-status" role="status"></p></div><p>Confira o nome da beneficiária no aplicativo do banco antes de transferir. O pagamento é voluntário.</p><button id="gift-close-bottom" type="button">RECONSIDERAR PEDIDO</button><hr/><p class="gift-sign">Nestes termos, agradeço o deferimento.<br/>Dra. Sofia Souza</p></dialog><script>function lookup(evento = "") {
+  return new Promise((resolve,reject) => {
+    const cb = 'conviteCallback' + (++seq), s = document.createElement('script');
+    let timer;
+    function cleanup() { clearTimeout(timer); s.remove(); delete window[cb]; }
+    window[cb] = v => { cleanup(); resolve(v); };
+    s.onerror = () => { cleanup(); reject(new Error('Conexão indisponível')); };
+    timer = setTimeout(() => { cleanup(); reject(new Error('Tempo excedido')); },15000);
+    const u = new URL(endpoint);
+    if (evento) u.searchParams.set('evento',evento);
+    u.searchParams.set('token',token); u.searchParams.set('callback',cb);
+    u.searchParams.set('_',Date.now()); s.src = u.toString(); document.head.append(s);
+  });
+}
+
+const q=new URLSearchParams(location.search), token=(q.get('token')||'').trim();
+const validToken=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(token);
+const endpoint='https://script.google.com/macros/s/AKfycbzaJMKPzFM2nwlzthwDqkCyugmeP8dfzAyqI9splL1HLx_2jcHumaI0BjsZeLZ09VDFdQ/exec';
+const gate=document.getElementById('access-status'),retry=document.getElementById('access-retry'),openButton=document.querySelector('[data-open]');
+const pages=[...document.querySelectorAll('.page')],nav=document.getElementById('nav');let seq=0,authorized=false,current=null,validating=false,openingRequested=false,page=0;
+function updateDate(v){const img=document.getElementById('dinner-date-art');const file=v.data==='21/01/2027'?'15.png':'11.png';if(img.getAttribute('src')!==file)img.src=file;img.alt='Jantar de formatura, Restaurante Taisan, '+v.data+', horário previsto '+v.horario;const note=document.getElementById('time-update');note.textContent=v.horario!=='21:30'?'Horário atualizado: '+v.horario.replace(':','h')+' (previsão). Este horário substitui o indicado na arte.':'';note.hidden=page!==2||v.horario==='21:30';}
+function preload(i){const img=pages[i]?.querySelector('img');if(img?.dataset.src){img.src=img.dataset.src;delete img.dataset.src;}}
+function go(i){if(!authorized||i<0||i>=pages.length)return;page=i;pages.forEach((el,k)=>el.hidden=k!==i);preload(i);preload(i+1);nav.hidden=i===0;document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===pages.length-1;document.getElementById('nav-info').textContent=(i+1)+' de '+pages.length+' · '+(i===pages.length-1?'Fim do convite':'Toque na tela para continuar');if(current)updateDate(current);document.getElementById('taisan-notice').hidden=i!==4||!document.getElementById('taisan-notice').textContent;window.scrollTo(0,0);}
+function block(message,retryable=false){authorized=false;current=null;page=0;pages.forEach((e,i)=>e.hidden=i!==0);nav.hidden=true;gate.textContent=message;gate.hidden=false;retry.hidden=!retryable;document.getElementById('access-panel').hidden=false;openButton.disabled=!validating;}
+async function init(){if(validating)return;if(!validToken){block('Utilize o link individual recebido para acessar seu convite.');return;}validating=true;block('Validando seu convite…');try{const v=await lookup('taisan');if(!v||v.ok!==true||v.grupo!=='Somente Taisan'){validating=false;openingRequested=false;block('Convite inválido ou indisponível. Utilize seu link individual.');return;}authorized=true;current=v;if(!tApply(v)){validating=false;block('Convite indisponível. Tente novamente.',true);return;}document.getElementById('access-panel').hidden=true;openButton.disabled=false;preload(1);if(openingRequested)go(1);}catch(e){validating=false;openingRequested=false;block('Não foi possível validar o convite. Verifique a conexão e tente novamente.',true);}finally{validating=false;}}
+function open(){if(authorized)go(1);else if(validating)openingRequested=true;}
+openButton.addEventListener('click',open);retry.addEventListener('click',init);
+pages.forEach((el,i)=>el.addEventListener('click',e=>{if(e.target.closest('button,a,input,textarea,select,label'))return;if(i===0)open();else go(i+1);}));
+document.getElementById('prev').onclick=()=>go(page-1);document.getElementById('next').onclick=()=>go(page+1);
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.target.closest('input,textarea,button,a,select'))return;if(e.key==='ArrowRight'){e.preventDefault();page===0?open():go(page+1);}else if(e.key==='ArrowLeft'){e.preventDefault();go(page-1);}});
+// Integração do jantar: consulta separada, confirmação separada.
+const tEl = id => document.getElementById(id);
+const tPages=tEl('taisan-pages'), tDialog=tEl('taisan-dialog'), tForm=tEl('taisan-form');
+const tButton=tEl('taisan-rsvp'), tStatus=tEl('taisan-status'), tSubmit=tEl('taisan-submit');
+let tCurrent=null, tBusy=false;
+function tMessage(msg){tEl('taisan-notice').textContent=msg;tEl('taisan-notice').hidden=!msg;}
+function tApply(v){
+  if(!authorized || !v || v.ok!==true || v.grupo!=='Somente Taisan' || (current && v.nome!==current.nome) || !['Pendente','Confirmado','Não comparecerá'].includes(v.situacao) || !['20/01/2027','21/01/2027'].includes(v.data) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(v.horario)){
+    tCurrent=null;tButton.disabled=true;return false;
+  }
+  tCurrent=v;tMessage('');updateDate(v);
+  tEl('taisan-date').textContent=v.data;
+  tEl('taisan-time').textContent=v.horario.replace(':','h');
+  tEl('taisan-guest').textContent=v.nome;
+  const map=tEl('taisan-map');
+  try{const url=new URL(v.localizacao);if(url.protocol!=='https:')throw Error();map.href=url.href;}catch(e){map.removeAttribute('href');}
+  const finished=v.situacao!=='Pendente'||v.prazoEncerrado===true||v.podeConfirmar!==true;
+  tStatus.hidden=!finished;
+  tStatus.textContent=v.situacao==='Confirmado'?'PRESENÇA NO JANTAR CONFIRMADA':v.situacao==='Não comparecerá'?'RESPOSTA REGISTRADA':'CONFIRMAÇÕES ENCERRADAS';
+  tButton.disabled=tBusy||finished;
+  return true;
+}
+function atualizarPerguntas(){
+  const sim=tForm.elements.presenca.value==='sim';
+  const detalhe=sim&&['mar','outra','ambas'].includes(tForm.elements.alergia.value);
+  tEl('taisan-questions').hidden=!sim;tEl('taisan-detail').hidden=!detalhe;
+  for(const field of tForm.querySelectorAll('[name=alergia],[name=alcool]')){field.required=sim;field.disabled=!sim;}
+  tEl('taisan-spec').required=detalhe;tEl('taisan-spec').disabled=!detalhe;
+}
+tForm.addEventListener('change',atualizarPerguntas);
+tButton.addEventListener('click',()=>{
+  if(!authorized||tBusy||tButton.disabled||!tCurrent||!tCurrent.podeConfirmar)return;
+  tForm.reset();atualizarPerguntas();tEl('taisan-feedback').textContent='';tDialog.showModal();
+});
+tEl('taisan-close').onclick=()=>{if(!tBusy)tDialog.close();};
+tDialog.addEventListener('cancel',e=>{if(tBusy)e.preventDefault();});
+tForm.addEventListener('submit',async e=>{
+  e.preventDefault();if(tBusy||!authorized||!tCurrent||!tCurrent.podeConfirmar)return;
+  atualizarPerguntas();if(!tForm.reportValidity())return;
+  const presenca=tForm.elements.presenca.value;
+  const body=new URLSearchParams({acao:'confirmar_taisan',token,presenca});
+  if(presenca==='sim'){
+    body.set('alergia',tForm.elements.alergia.value);body.set('alcool',tForm.elements.alcool.value);
+    if(!tEl('taisan-detail').hidden){const spec=tEl('taisan-spec').value.trim();if(!spec){tEl('taisan-feedback').textContent='Especifique a restrição alimentar.';return;}body.set('especificacao',spec);}
+  }
+  tBusy=true;tButton.disabled=true;tSubmit.disabled=true;tEl('taisan-close').disabled=true;
+  tEl('taisan-feedback').textContent='Registrando sua resposta…';
+  try{
+    const antes=await lookup('taisan');if(!tApply(antes))throw Error();
+    if(antes.situacao==='Pendente'&&antes.podeConfirmar){
+      fetch(endpoint,{method:'POST',mode:'no-cors',body,credentials:'omit'}).catch(()=>null);
+      for(let i=0;i<8;i++){
+        await new Promise(r=>setTimeout(r,1800));let v;try{v=await lookup('taisan');}catch(e){continue;}
+        if(!tApply(v))throw Error();if(v.situacao!=='Pendente'||v.prazoEncerrado)break;
+      }
+    }
+    if(tCurrent.situacao!=='Pendente'){
+      tDialog.close();tMessage(tCurrent.situacao==='Confirmado'?'Presença no jantar confirmada com sucesso!':'Sua resposta foi registrada.');
+    }else{tEl('taisan-feedback').textContent=tCurrent.prazoEncerrado?'O prazo de confirmação foi encerrado.':'Não foi possível verificar o registro. Tente novamente.';}
+  }catch(e){tEl('taisan-feedback').textContent='Não foi possível verificar a resposta. Tente novamente.';}
+  finally{tBusy=false;tSubmit.disabled=false;tEl('taisan-close').disabled=false;tButton.disabled=!authorized||!tCurrent||!tCurrent.podeConfirmar||tCurrent.situacao!=='Pendente'||tCurrent.prazoEncerrado===true;}
+});
+
+init();
+</script><script>
+;(()=>{
+const gifts=[["Habeas corpus contra a pobreza da recém-formada", 75], ["Energético para sobreviver aos prazos processuais", 80], ["Auxílio psicológico pós-faculdade de Direito", 100], ["Indenização pelas noites mal dormidas", 120], ["Alvará de soltura dos boletos", 150], ["Danos morais pelos cinco anos de graduação", 180], ["Tutela de urgência para renovar o guarda-roupa jurídico", 200], ["Auxílio para a primeira audiência", 250], ["Patrocínio da futura advogada tributarista", 300], ["Capital inicial do futuro escritório", 350], ["Recurso contra a fatura do cartão", 400], ["Acordo extrajudicial para financiar minhas férias", 500], ["Imunidade tributária por um dia", 550], ["Honorários advocatícios antecipados", 600], ["Sentença favorável à minha independência financeira", 1000], ["Contribuição a critério de Vossa Excelência", null]];const el=id=>document.getElementById(id);const d=el('gift-dialog'), container=el('presentes'), free=el('gift-free'), input=el('gift-value'), amount=el('gift-amount'), status=el('gift-copy-status');let selected=-1, previous=null, previousOverflow='';const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function openGift(i){selected=i;previous=document.activeElement;el('gift-number').textContent='PEDIDO Nº '+String(i+1).padStart(2,'0');el('gift-name').textContent=gifts[i][0];free.hidden=gifts[i][1]!==null;amount.hidden=!free.hidden;amount.textContent=free.hidden?money(gifts[i][1]):'';input.value='50';status.textContent='';previousOverflow=document.body.style.overflow;if(typeof d.showModal==='function'){d.showModal()}else{d.setAttribute('open','');d.style.position='fixed';d.style.inset='0';d.style.margin='auto';d.style.zIndex='9999'}document.body.style.overflow='hidden';el('gift-close').focus();}
+function closeGift(){if(typeof d.close==='function'){d.close()}else{d.removeAttribute('open');document.body.style.overflow=previousOverflow}}d.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;previous?.focus({preventScroll:true})});el('gift-close').onclick=closeGift;el('gift-close-bottom').onclick=closeGift;d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeGift()}});
+container.querySelectorAll('[data-gift]').forEach(b=>{const i=Number(b.dataset.gift);b.setAttribute('aria-label','Deferir pedido '+(i+1)+': '+gifts[i][0]);b.addEventListener('click',()=>openGift(i));});
+el('gift-copy').onclick=async()=>{if(selected===15&&(!input.checkValidity()||!Number.isFinite(input.valueAsNumber)||input.valueAsNumber<50)){input.reportValidity();status.textContent='Informe um valor de pelo menos R$ 50,00.';return}const key=el('gift-key').textContent.trim();try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(key);status.textContent='Chave Pix copiada! Abra seu aplicativo bancário para concluir.'}catch(e){const t=document.createElement('textarea');t.value=key;t.style.position='fixed';t.style.opacity='0';d.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();if(ok){status.textContent='Chave Pix copiada!'}else{const r=document.createRange();r.selectNodeContents(el('gift-key'));const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);status.textContent='Não foi possível copiar automaticamente. Selecione e copie a chave manualmente.'}}};
+})();
+</script></body></html>
