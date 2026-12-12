@@ -1,326 +1,118 @@
-* {
-  box-sizing: border-box;
-}
-
-:root {
-  color-scheme: only light;
-}
+/* ==========================================
+   NAVEGAÇÃO FLUIDA E TRANSIÇÕES
+   ========================================== */
 
 html {
-  background: #090504;
-  color: #f2e6d2;
+  scroll-behavior: auto;
+  overscroll-behavior: none;
 }
 
 body {
-  margin: 0;
-  font-family: Georgia, serif;
-  min-height: 100svh;
-  background: #090504;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-[hidden] {
-  display: none !important;
-}
-
-main {
-  width: 100%;
-  max-width: min(100vw, 44.444svh);
-  margin: auto;
+#convite {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0;
 }
 
-.pagina {
+#convite .palco {
+  position: relative;
   width: 100%;
   aspect-ratio: 4 / 9;
-  position: relative;
-  line-height: 0;
   overflow: hidden;
-  touch-action: manipulation;
+  isolation: isolate;
+  touch-action: pan-y;
 }
 
-.pagina img {
-  display: block;
+#convite .palco .pagina {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  aspect-ratio: auto;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: none;
+  animation: none;
+  backface-visibility: hidden;
+  transition: opacity 450ms ease;
+}
+
+#convite .palco .pagina.visivel {
+  opacity: 1;
+  visibility: visible;
+}
+
+#convite .palco .pagina.ativa {
+  pointer-events: auto;
+}
+
+#convite .palco .pagina img {
+  width: 100%;
+  height: 100%;
+  display: block;
   object-fit: contain;
   user-select: none;
   -webkit-user-select: none;
   -webkit-user-drag: none;
 }
 
-.pagina.fotografia {
-  aspect-ratio: auto;
-}
-
-.pagina.fotografia img {
-  width: 100%;
-  height: auto;
-  max-height: 100svh;
+#convite .palco .fotografia img {
   object-fit: contain;
 }
 
-.pagina.entrada {
-  animation: abrirPagina .35s ease both;
+#convite .palco .frase-sobreposta {
+  background: transparent;
 }
 
-@keyframes abrirPagina {
-  from {
-    opacity: 0;
-    transform: perspective(1000px) rotateY(-8deg);
-  }
-  to {
-    opacity: 1;
-    transform: perspective(1000px) rotateY(0);
-  }
+#convite .palco .frase-sobreposta img {
+  object-fit: contain;
 }
 
-.hot {
-  position: absolute;
-  display: block;
-  border: 0;
-  padding: 0;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: transparent;
-  cursor: pointer;
-  z-index: 20;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.hot:focus-visible {
-  outline: 2px solid #f8dfa2;
-  border-radius: 12px;
-}
-
-.hot:disabled {
-  cursor: default;
-}
-
-.aviso {
-  text-align: center;
-  font-size: 14px;
-  line-height: 1.4;
-  padding: 12px 16px;
-  color: #e8c991;
-}
-
-.aviso button {
-  background: #171210;
-  color: #e8c991;
-  border: 1px solid #d6b478;
-  border-radius: 24px;
-  padding: 10px 18px;
-  font: inherit;
-  cursor: pointer;
-}
-
-.status-rsvp {
-  position: absolute;
-  z-index: 21;
-  background: linear-gradient(170deg, #f8dfa2, #bc8c42);
-  color: #231407;
-  border-radius: 100px;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  font-size: clamp(9px, 2.6vw, 17px);
-  font-weight: bold;
-  line-height: 1.15;
+#convite .palco.em-transicao {
   pointer-events: none;
 }
 
-dialog {
-  background: #160b0b;
-  color: #f6eee3;
-  border: 1px solid #d5ad70;
-  border-radius: 16px;
-  padding: 22px;
-  font-family: Georgia, serif;
-  width: min(92vw, 520px);
-  max-height: 88dvh;
-  overflow: auto;
-  line-height: 1.5;
-  color-scheme: dark;
+#convite .palco .capa-saindo {
+  opacity: 0;
+  transform: scale(1.035);
+  transition:
+    opacity 600ms ease,
+    transform 600ms ease;
 }
 
-dialog::backdrop {
-  background: #000c;
-}
-
-dialog h2 {
-  color: #d5ad70;
-  text-align: center;
-  margin: 8px 0;
-}
-
-dialog fieldset {
-  border: 0;
-  border-top: 1px solid #806336;
-  padding: 12px 0;
-  margin: 14px 0;
-  min-width: 0;
-}
-
-dialog legend {
-  color: #eacb90;
-  font-weight: bold;
-  padding: 0 4px;
-}
-
-dialog label {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  padding: 8px 0;
-  cursor: pointer;
-}
-
-dialog input[type="radio"] {
-  accent-color: #d5ad70;
-  flex-shrink: 0;
-  margin-top: 5px;
-}
-
-dialog textarea,
-dialog input[type="number"] {
-  width: 100%;
-  padding: 10px;
-  color: #fff;
-  background: #251512;
-  border: 1px solid #806336;
-  border-radius: 8px;
-  font: inherit;
-}
-
-dialog button {
-  font: bold 15px Georgia, serif;
-  min-height: 44px;
-  border: 1px solid #d5ad70;
-  border-radius: 25px;
-  padding: 10px 16px;
-  cursor: pointer;
+#convite .palco .hot {
   touch-action: manipulation;
 }
 
-dialog button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-.fechar {
-  float: right;
-  color: #d5ad70;
-  background: transparent;
-}
-
-.monograma {
-  clear: both;
+#convite .carregando-pagina {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
   text-align: center;
-  color: #d5ad70;
-  font-size: 30px;
-  font-style: italic;
-}
-
-.dourado {
-  color: #eacb90;
-}
-
-.centralizado {
-  text-align: center;
-}
-
-.botao-principal {
-  width: 100%;
-  background: #d5ad70;
-  color: #170909;
-}
-
-.botao-secundario {
-  width: 100%;
-  background: transparent;
-  color: #eacb90;
-}
-
-#gift-dialog {
-  color: #f2e6d2;
-  background: #140c09;
-  border: 1px solid #d6b478;
-  border-radius: 16px;
-  width: min(92vw, 440px);
-  max-height: 90dvh;
-  padding: 24px;
-  text-align: center;
-  box-shadow: 0 10px 60px #0009;
-}
-
-#gift-dialog h2 {
-  font-size: 26px;
-  color: #d6b478;
-}
-
-#gift-number {
-  color: #d6b478;
-  font-size: 13px;
-  letter-spacing: 2px;
-}
-
-#gift-amount {
-  font-size: 32px;
-  color: #eacb90;
-  font-weight: bold;
-}
-
-.gift-details {
-  border: 1px solid #806336;
-  border-radius: 10px;
-  padding: 14px;
-  margin: 16px 0;
-  overflow-wrap: anywhere;
-}
-
-.gift-details small {
-  display: block;
-  color: #d6b478;
-  margin-top: 8px;
-}
-
-#gift-key {
-  user-select: all;
-  -webkit-user-select: all;
-  font-size: 14px;
-}
-
-#gift-copy {
-  margin-top: 12px;
-}
-
-#gift-dialog hr {
-  border: 0;
-  border-top: 1px solid #806336;
-  margin: 16px 0;
-}
-
-.gift-sign {
-  color: #d6b478;
-  font-style: italic;
-}
-
-#gift-copy-status,
-#rsvp-feedback {
-  color: #eacb90;
-  font-size: 14px;
+  font-size: 12px;
+  color: #e8c991;
+  pointer-events: none;
+  z-index: 100;
 }
 
 @media (max-width: 600px) and (orientation: portrait) {
-  main {
+  #convite {
+    width: 100%;
     max-width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
+  #convite .palco .pagina {
     transition: none !important;
+    transform: none !important;
   }
 }
