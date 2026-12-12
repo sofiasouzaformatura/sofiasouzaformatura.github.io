@@ -96,6 +96,7 @@ main {
   visibility: visible;
   opacity: 0;
   transform: scale(1.035);
+
   transition:
     opacity 650ms ease,
     transform 650ms ease;
@@ -143,10 +144,13 @@ main {
   );
 
   transform: translateX(0) skewX(-22deg);
-  animation: reflexoCapa 2.5s ease-in-out infinite;
+
+  animation:
+    reflexoCapa 2.5s ease-in-out infinite;
 }
 
 @keyframes reflexoCapa {
+
   0% {
     transform: translateX(0) skewX(-22deg);
   }
@@ -154,6 +158,7 @@ main {
   75%, 100% {
     transform: translateX(320%) skewX(-22deg);
   }
+
 }
 
 .aviso.preparando {
@@ -176,6 +181,7 @@ main {
   position: absolute;
   width: 45%;
   height: 100%;
+
   background: linear-gradient(
     90deg,
     transparent,
@@ -183,10 +189,12 @@ main {
     transparent
   );
 
-  animation: prepararLinha 1.6s linear infinite;
+  animation:
+    prepararLinha 1.6s linear infinite;
 }
 
 @keyframes prepararLinha {
+
   from {
     transform: translateX(-110%);
   }
@@ -194,47 +202,142 @@ main {
   to {
     transform: translateX(250%);
   }
+
 }
 
 /* ==========================================
-   SELO PRONTO
+   NOVO HALO DOURADO DO SELO
+   ATIVADO SOMENTE APÓS A VALIDAÇÃO
    ========================================== */
 
 .selo-pronto {
   position: absolute;
+
+  left: 48.5% !important;
+  top: 74.2% !important;
+
+  width: 31% !important;
+  height: auto !important;
+
+  aspect-ratio: 1 / 1;
+
+  transform: translate(-50%, -50%);
+
   z-index: 19;
+
   border-radius: 50%;
+
+  background: transparent;
+
+  pointer-events: none;
+
+  overflow: visible;
+
+  opacity: 1;
+}
+
+/* Halo externo com centro transparente */
+
+.selo-pronto::before {
+  content: '';
+
+  position: absolute;
+
+  inset: -20%;
+
+  border-radius: 50%;
+
   pointer-events: none;
 
   background: radial-gradient(
-    ellipse,
-    rgba(255, 221, 151, .15),
-    rgba(226, 178, 85, .12) 35%,
-    transparent 72%
+    circle,
+    transparent 0%,
+    transparent 65%,
+    rgba(255, 215, 128, .20) 68%,
+    rgba(255, 225, 155, .95) 73%,
+    rgba(255, 190, 64, .75) 77%,
+    rgba(225, 155, 35, .35) 83%,
+    rgba(225, 155, 35, .08) 92%,
+    transparent 100%
   );
 
-  animation: pulsarSelo 1.8s ease-in-out infinite;
+  animation:
+    pulsarHaloDourado 1.8s ease-in-out infinite;
+
+  will-change: transform, opacity;
 }
 
-@keyframes pulsarSelo {
+/* Brilho suave na borda externa */
+
+.selo-pronto::after {
+  content: '';
+
+  position: absolute;
+
+  inset: 0;
+
+  border-radius: 50%;
+
+  background: transparent;
+
+  box-shadow:
+    0 0 8px 3px rgba(255, 221, 151, .65),
+    0 0 18px 7px rgba(255, 188, 65, .45),
+    0 0 30px 12px rgba(205, 139, 29, .22);
+
+  animation:
+    pulsarLuzDourada 1.8s ease-in-out infinite;
+
+  pointer-events: none;
+
+  will-change: transform, opacity;
+}
+
+@keyframes pulsarHaloDourado {
+
   0%, 100% {
-    transform: scale(.94);
-    opacity: .3;
+    transform: scale(.96);
+    opacity: .30;
   }
 
   50% {
-    transform: scale(1.15);
+    transform: scale(1.08);
     opacity: 1;
   }
+
 }
+
+@keyframes pulsarLuzDourada {
+
+  0%, 100% {
+    transform: scale(1);
+    opacity: .25;
+  }
+
+  50% {
+    transform: scale(1.12);
+    opacity: .85;
+  }
+
+}
+
+/* Desativa o brilho nas páginas internas */
 
 .pagina:not(.ativa) .selo-pronto,
 .palco.em-transicao .selo-pronto {
   visibility: hidden;
+}
+
+.pagina:not(.ativa) .selo-pronto::before,
+.pagina:not(.ativa) .selo-pronto::after,
+.palco.em-transicao .selo-pronto::before,
+.palco.em-transicao .selo-pronto::after {
   animation-play-state: paused;
 }
 
-/* NAVEGAÇÃO ORIGINAL */
+/* ==========================================
+   NAVEGAÇÃO ORIGINAL
+   ========================================== */
 
 .navegacao {
   position: absolute;
@@ -250,19 +353,27 @@ main {
   width: 30px;
   height: 48px;
   padding: 0;
+
   display: grid;
   place-items: center;
-  border: 1px solid rgba(213, 173, 112, .5);
+
+  border:
+    1px solid rgba(213, 173, 112, .5);
+
   border-radius: 30px;
+
   background: rgba(15, 7, 5, .60);
   color: #eacb90;
+
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
+
   font-family: Georgia, serif;
   font-size: 27px;
   font-weight: normal;
   line-height: 1;
+
   transition: background .2s, opacity .2s;
 }
 
@@ -292,14 +403,19 @@ main {
   position: absolute;
   bottom: 5px;
   left: 50%;
+
   transform: translateX(-50%);
+
   background: rgba(9, 5, 4, .65);
+
   padding: 4px 10px;
   border-radius: 20px;
+
   color: #d5ad70;
   font-size: 10px;
   letter-spacing: 1px;
   line-height: 1.3;
+
   pointer-events: none;
 }
 
@@ -309,14 +425,19 @@ main {
   position: absolute;
   display: block;
   z-index: 20;
+
   margin: 0;
   padding: 0;
   border: 0;
+
   color: transparent;
+
   background: transparent !important;
   box-shadow: none !important;
+
   cursor: pointer;
   touch-action: manipulation;
+
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -329,19 +450,25 @@ main {
 
 .aviso {
   padding: 12px 16px;
+
   text-align: center;
   font-size: 14px;
   line-height: 1.4;
+
   color: #e8c991;
 }
 
 .aviso button {
   padding: 10px 18px;
+
   font: inherit;
+
   border: 1px solid #d6b478;
   border-radius: 24px;
+
   background: #171210;
   color: #e8c991;
+
   cursor: pointer;
 }
 
@@ -349,13 +476,20 @@ main {
   position: absolute;
   bottom: 25px;
   left: 50%;
+
   transform: translateX(-50%);
+
   z-index: 110;
+
   pointer-events: none;
+
   padding: 8px 15px;
   border-radius: 30px;
+
   background: rgba(10, 5, 4, .85);
+
   color: #e8c991;
+
   text-align: center;
   white-space: nowrap;
   font-size: 12px;
@@ -367,6 +501,7 @@ main {
 .status-rsvp {
   position: absolute;
   z-index: 21;
+
   display: grid;
   place-items: center;
 
@@ -378,9 +513,11 @@ main {
 
   color: #231407;
   border-radius: 100px;
+
   font-size: clamp(9px, 2.6vw, 17px);
   font-weight: bold;
   line-height: 1.15;
+
   text-align: center;
   pointer-events: none;
 }
@@ -390,17 +527,23 @@ main {
 dialog {
   background: #160b0b;
   color: #f6eee3;
+
   border: 1px solid var(--dourado);
   border-radius: 16px;
+
   padding: 22px;
+
   font-family: Georgia, serif;
   font-size: 15px;
   line-height: 1.5;
+
   width: min(92vw, 520px);
   max-height: 88dvh;
+
   overflow: auto;
   overscroll-behavior: contain;
   color-scheme: dark;
+
   box-shadow: 0 10px 60px #0009;
 }
 
@@ -409,6 +552,7 @@ dialog[open] {
 }
 
 @keyframes abrirPopup {
+
   from {
     opacity: 0;
     transform: translateY(8px) scale(.98);
@@ -418,6 +562,7 @@ dialog[open] {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+
 }
 
 dialog::backdrop {
@@ -462,10 +607,13 @@ dialog textarea,
 dialog input[type="number"] {
   width: 100%;
   padding: 10px;
+
   color: #fff;
   background: #251512;
+
   border: 1px solid #806336;
   border-radius: 8px;
+
   font: inherit;
   font-size: 16px;
 }
@@ -473,9 +621,12 @@ dialog input[type="number"] {
 dialog button {
   min-height: 44px;
   padding: 10px 16px;
+
   font: bold 15px Georgia, serif;
+
   border: 1px solid var(--dourado);
   border-radius: 25px;
+
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -524,11 +675,15 @@ dialog button:disabled {
 #gift-dialog {
   color: var(--texto);
   background: #140c09;
+
   border: 1px solid #d6b478;
   border-radius: 16px;
+
   width: min(92vw, 440px);
   max-height: 90dvh;
+
   padding: 24px;
+
   text-align: center;
 }
 
@@ -552,8 +707,10 @@ dialog button:disabled {
 .gift-details {
   border: 1px solid #806336;
   border-radius: 10px;
+
   padding: 14px;
   margin: 16px 0;
+
   overflow-wrap: anywhere;
 }
 
@@ -593,6 +750,7 @@ dialog button:disabled {
 /* RESPONSIVIDADE ORIGINAL */
 
 @media (max-width: 600px) and (orientation: portrait) {
+
   main, #convite {
     width: 100%;
     max-width: 100%;
@@ -603,16 +761,23 @@ dialog button:disabled {
     height: 44px;
     font-size: 24px;
   }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }
 
-  .selo-pronto {
+  .selo-pronto::before {
     opacity: .8;
   }
+
+  .selo-pronto::after {
+    opacity: .65;
+  }
+
 }
