@@ -1,8 +1,10 @@
+
 'use strict';
 
 // ==========================================
 // FORMATURA — SOFIA SOUZA
-// ABERTURA CINEMATOGRÁFICA — VERSÃO 2
+// ABERTURA CINEMATOGRÁFICA — VERSÃO 3
+// MONOGRAMA ORIGINAL DOURADO
 // ==========================================
 
 (function () {
@@ -19,9 +21,7 @@
     '(prefers-reduced-motion: reduce)'
   ).matches;
 
-  const TEMPO_REVELACAO = movimentoReduzido
-    ? 0
-    : 1400;
+  const TEMPO_REVELACAO = movimentoReduzido ? 0 : 1400;
 
   let revelando = false;
   let aberturaSolicitada = false;
@@ -37,10 +37,7 @@
       caminho.replace(/\.[^.]+$/, '.webp')
     );
 
-    return [...new Set([
-      ...webp,
-      ...caminhos
-    ])];
+    return [...new Set([...webp, ...caminhos])];
 
   }
 
@@ -65,9 +62,7 @@
     const chave = normalizar(nome);
 
     if (fotosOtimizadas.has(chave)) {
-
       return fotosOtimizadas.get(chave);
-
     }
 
     const promessa = obterFotoOriginal(nome);
@@ -76,12 +71,8 @@
 
     promessa.catch(() => {
 
-      if (
-        fotosOtimizadas.get(chave) === promessa
-      ) {
-
+      if (fotosOtimizadas.get(chave) === promessa) {
         fotosOtimizadas.delete(chave);
-
       }
 
     });
@@ -101,8 +92,7 @@
 
   prepararPagina = function (indice) {
 
-    const carregamento =
-      prepararOriginal(indice);
+    const carregamento = prepararOriginal(indice);
 
     if (
       indice === 1 &&
@@ -113,9 +103,7 @@
 
       carregamento.catch(() => null);
 
-      return Promise.resolve(
-        elementos[indice]
-      );
+      return Promise.resolve(elementos[indice]);
 
     }
 
@@ -124,7 +112,17 @@
   };
 
   // ========================================
-  // 3. ESTILOS DA NOVA ENTRADA
+  // 3. PRÉ-CARREGAR MONOGRAMA ORIGINAL
+  // ========================================
+
+  const imagemMonograma = new Image();
+
+  imagemMonograma.src = './fotos/monograma-ss.png';
+
+  imagemMonograma.fetchPriority = 'high';
+
+  // ========================================
+  // 4. ESTILOS
   // ========================================
 
   const estilo = document.createElement('style');
@@ -132,16 +130,6 @@
   estilo.id = 'estilo-abertura-cinematografica';
 
   estilo.textContent = `
-
-    /* =====================================
-       ENTRADA — DURANTE A VALIDAÇÃO
-       ===================================== */
-
-    #convite > .aviso.preparando {
-
-      display: none !important;
-
-    }
 
     .intro-preparacao {
 
@@ -155,16 +143,13 @@
 
     }
 
-    /* Remove o reflexo anterior durante
-       a nova apresentação de entrada. */
-
     .intro-preparacao > .reflexo-dourado {
 
       display: none !important;
 
     }
 
-    /* Monograma sobre a capa original. */
+    /* MONOGRAMA ORIGINAL */
 
     .intro-monograma {
 
@@ -206,29 +191,27 @@
 
     }
 
-    .intro-monograma-letras {
+    .intro-monograma-logo {
 
-      color: #d5ad70;
+      display: block;
 
-      font-family: Georgia, serif;
+      width: clamp(130px, 43vw, 190px);
 
-      font-style: italic;
+      max-width: 65%;
 
-      font-size: clamp(46px, 15vw, 76px);
+      height: auto;
 
-      letter-spacing: -5px;
+      object-fit: contain;
 
-      line-height: 1.2;
+      filter: drop-shadow(
 
-      text-shadow:
+        0 0 12px rgba(213,173,112,.23)
 
-        0 0 18px rgba(213,173,112,.20);
+      );
 
       animation:
 
-        surgirMonograma 2.6s
-
-        ease both;
+        surgirMonograma 2.8s ease both;
 
     }
 
@@ -238,7 +221,7 @@
 
       height: 1px;
 
-      margin-top: 16px;
+      margin-top: 18px;
 
       background: linear-gradient(
 
@@ -254,9 +237,7 @@
 
       animation:
 
-        surgirMonograma 2.6s
-
-        ease both;
+        surgirMonograma 2.8s ease both;
 
     }
 
@@ -266,7 +247,7 @@
 
         opacity: 0;
 
-        transform: translateY(7px);
+        transform: translateY(7px) scale(.94);
 
       }
 
@@ -274,7 +255,7 @@
 
         opacity: 1;
 
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
 
       }
 
@@ -282,7 +263,7 @@
 
         opacity: 0;
 
-        transform: translateY(-4px);
+        transform: translateY(-4px) scale(1.02);
 
       }
 
@@ -316,7 +297,7 @@
 
     }
 
-    /* Reflexo dourado durante a revelação. */
+    /* REFLEXO DOURADO */
 
     .intro-reflexo {
 
@@ -350,9 +331,7 @@
 
       animation:
 
-        reflexoEntrada 3.4s
-
-        ease-in-out both;
+        reflexoEntrada 3.4s ease-in-out both;
 
     }
 
@@ -372,9 +351,7 @@
 
     }
 
-    /* =====================================
-       ABERTURA APÓS O TOQUE
-       ===================================== */
+    /* APROXIMAÇÃO DO SELO */
 
     .palco.revelando-convite
     .pagina[data-tipo="capa"].visivel {
@@ -384,9 +361,6 @@
       overflow: hidden;
 
     }
-
-    /* Aproximação mais lenta.
-       O centro permanece sobre o selo. */
 
     .palco
     .pagina[data-tipo="capa"] > img {
@@ -410,7 +384,7 @@
 
     }
 
-    /* Iluminação suave durante a abertura. */
+    /* LUZ DOURADA */
 
     .luz-revelacao {
 
@@ -440,9 +414,7 @@
 
       );
 
-      transition:
-
-        opacity 1s ease;
+      transition: opacity 1s ease;
 
     }
 
@@ -510,9 +482,6 @@
 
     }
 
-    /* Mantém a capa durante a espera.
-       Sem mensagens técnicas. */
-
     .mensagem-revelacao {
 
       position: absolute;
@@ -555,9 +524,7 @@
 
       opacity: 0;
 
-      transition:
-
-        opacity 350ms ease;
+      transition: opacity 350ms ease;
 
     }
 
@@ -575,10 +542,6 @@
       transform: scale(1.035);
 
     }
-
-    /* =====================================
-       ACESSIBILIDADE
-       ===================================== */
 
     @media (prefers-reduced-motion: reduce) {
 
@@ -604,12 +567,6 @@
 
       }
 
-      .mensagem-revelacao {
-
-        transition: none;
-
-      }
-
     }
 
   `;
@@ -617,7 +574,7 @@
   document.head.appendChild(estilo);
 
   // ========================================
-  // 4. ANIMAÇÃO DURANTE A VALIDAÇÃO
+  // 5. ANIMAÇÃO DURANTE A VALIDAÇÃO
   // ========================================
 
   function prepararEntrada() {
@@ -631,64 +588,51 @@
     );
 
     if (!aviso || !capa || autorizado) {
-
       return;
-
     }
 
-    if (
-      capa.classList.contains('intro-preparacao')
-    ) {
-
+    if (capa.classList.contains('intro-preparacao')) {
       return;
-
     }
 
     capa.classList.add('intro-preparacao');
 
-    const intro =
-      document.createElement('div');
+    const intro = document.createElement('div');
 
-    intro.className =
-      'intro-monograma';
+    intro.className = 'intro-monograma';
 
-    intro.setAttribute(
-      'aria-hidden',
-      'true'
-    );
+    intro.setAttribute('aria-hidden', 'true');
 
     intro.innerHTML = `
 
-      <div class="intro-monograma-letras">
+      <img
 
-        SS
+        class="intro-monograma-logo"
 
-      </div>
+        src="./fotos/monograma-ss.png"
+
+        alt=""
+
+        loading="eager"
+
+        fetchpriority="high">
 
       <div class="intro-monograma-linha"></div>
 
     `;
 
-    const reflexo =
-      document.createElement('div');
+    const reflexo = document.createElement('div');
 
-    reflexo.className =
-      'intro-reflexo';
+    reflexo.className = 'intro-reflexo';
 
-    reflexo.setAttribute(
-      'aria-hidden',
-      'true'
-    );
+    reflexo.setAttribute('aria-hidden', 'true');
 
-    capa.append(
-      reflexo,
-      intro
-    );
+    capa.append(reflexo, intro);
 
   }
 
   // ========================================
-  // 5. TOQUE ANTECIPADO
+  // 6. TOQUE ANTECIPADO
   // ========================================
 
   root.addEventListener(
@@ -699,19 +643,15 @@
 
       if (autorizado) return;
 
-      const capa =
-        e.target.closest('.intro-preparacao');
+      const capa = e.target.closest(
+        '.intro-preparacao'
+      );
 
       if (!capa) return;
 
       if (e.target.closest('button,a')) {
-
         return;
-
       }
-
-      // O convidado não precisa tocar
-      // novamente após a validação.
 
       aberturaSolicitada = true;
 
@@ -721,8 +661,9 @@
 
   );
 
-  // Observa a substituição da capa
-  // inicial pela capa validada.
+  // ========================================
+  // 7. ACOMPANHAMENTO DA VALIDAÇÃO
+  // ========================================
 
   const observador = new MutationObserver(() => {
 
@@ -730,17 +671,12 @@
 
       prepararEntrada();
 
-      // Se a validação falhar, não
-      // conserva a solicitação anterior.
-
       const erro = root.querySelector(
         ':scope > .aviso:not(.preparando)'
       );
 
       if (erro) {
-
         aberturaSolicitada = false;
-
       }
 
       return;
@@ -775,61 +711,43 @@
   });
 
   observador.observe(root, {
-
     childList: true
-
   });
 
   prepararEntrada();
 
   // ========================================
-  // 6. CAMADAS DA ABERTURA
+  // 8. CAMADAS DA REVELAÇÃO
   // ========================================
 
   function criarCamadas(capa) {
 
-    const luz =
-      document.createElement('div');
+    const luz = document.createElement('div');
 
-    luz.className =
-      'luz-revelacao';
+    luz.className = 'luz-revelacao';
 
-    luz.setAttribute(
-      'aria-hidden',
-      'true'
-    );
+    luz.setAttribute('aria-hidden', 'true');
 
-    const mensagem =
-      document.createElement('div');
+    const mensagem = document.createElement('div');
 
-    mensagem.className =
-      'mensagem-revelacao';
+    mensagem.className = 'mensagem-revelacao';
 
-    mensagem.setAttribute(
-      'role',
-      'status'
-    );
+    mensagem.setAttribute('role', 'status');
 
     mensagem.textContent =
-
       'Uma conquista para compartilhar...';
 
-    capa.append(
-      luz,
-      mensagem
-    );
+    capa.append(luz, mensagem);
 
     return {
-
       luz,
       mensagem
-
     };
 
   }
 
   // ========================================
-  // 7. REVELAÇÃO CINEMATOGRÁFICA
+  // 9. REVELAÇÃO CINEMATOGRÁFICA
   // ========================================
 
   mostrarPagina = async function (indice) {
@@ -854,13 +772,8 @@
 
       paginas[1].tipo === 'foto';
 
-    // Todas as demais páginas continuam
-    // utilizando a programação original.
-
     if (!abrindoConvite) {
-
       return mostrarOriginal(indice);
-
     }
 
     if (revelando) return;
@@ -875,21 +788,14 @@
 
     const geracaoAtual = geracao;
 
-    const camadas =
-      criarCamadas(capa);
+    const camadas = criarCamadas(capa);
 
     exibirCarregamento(false);
 
     palcoAtual.classList.add(
-
       'revelando-convite',
-
       'em-transicao'
-
     );
-
-    // Mensagem discreta somente quando
-    // a fotografia realmente demora.
 
     timerMensagem = setTimeout(() => {
 
@@ -898,18 +804,13 @@
         geracaoAtual === geracao
       ) {
 
-        camadas.mensagem.classList.add(
-          'aparecer'
-        );
+        camadas.mensagem.classList.add('aparecer');
 
       }
 
     }, 2600);
 
     try {
-
-      // A animação e o carregamento da
-      // fotografia acontecem simultaneamente.
 
       await Promise.all([
 
@@ -920,25 +821,16 @@
       ]);
 
       if (geracaoAtual !== geracao) {
-
         return;
-
       }
 
       clearTimeout(timerMensagem);
 
-      camadas.mensagem.classList.remove(
-        'aparecer'
-      );
+      camadas.mensagem.classList.remove('aparecer');
 
       emTransicao = false;
 
-      palcoAtual.classList.remove(
-        'em-transicao'
-      );
-
-      // Mantém a dissolução original
-      // que já foi aprovada.
+      palcoAtual.classList.remove('em-transicao');
 
       await mostrarOriginal(1);
 
@@ -949,11 +841,8 @@
       if (geracaoAtual === geracao) {
 
         exibirCarregamento(
-
           true,
-
           'Toque novamente para abrir o convite.'
-
         );
 
       }
@@ -967,19 +856,14 @@
       camadas.mensagem.remove();
 
       palcoAtual.classList.remove(
-
         'revelando-convite',
-
         'em-transicao'
-
       );
 
       revelando = false;
 
       if (geracaoAtual === geracao) {
-
         emTransicao = false;
-
       }
 
     }
