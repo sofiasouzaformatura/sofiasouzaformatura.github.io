@@ -1,26 +1,14 @@
 'use strict';
 
-// ==========================================
-// CONVITE DE FORMATURA — SOFIA SOUZA
-// VERSÃO COM NAVEGAÇÃO OTIMIZADA
-// ==========================================
-
 const CONFIG_CONVITE = {
-  endpoint:
-    'https://script.google.com/macros/s/AKfycbzaJMKPzFM2nwlzthwDqkCyugmeP8dfzAyqI9splL1HLx_2jcHumaI0BjsZeLZ09VDFdQ/exec',
-
+  endpoint: 'https://script.google.com/macros/s/AKfycbzaJMKPzFM2nwlzthwDqkCyugmeP8dfzAyqI9splL1HLx_2jcHumaI0BjsZeLZ09VDFdQ/exec',
   pastaColacao: 'colacao-taisan/',
   pastaTaisan: 'somente-taisan/',
   pastaFotos: 'fotos/',
-
   fotoPadrao: 'sofia-beca.JPG',
-
   pix: '585bd3f2-d569-48de-afa8-780875b02e2b',
   beneficiaria: 'SOFIA DE SOUZA CERQUEIRA',
-  banco: 'Banco do Brasil',
-
-  tempoTransicao: 420,
-  tempoAbertura: 650
+  banco: 'Banco do Brasil'
 };
 
 // ==========================================
@@ -57,7 +45,7 @@ const FOTOS_PENDENTES = {
 };
 
 // ==========================================
-// 2. PRESENTES ORIGINAIS
+// 2. PRESENTES
 // ==========================================
 
 const PRESENTES = [
@@ -80,7 +68,7 @@ const PRESENTES = [
 ];
 
 // ==========================================
-// 3. VARIÁVEIS GERAIS
+// 3. VARIÁVEIS
 // ==========================================
 
 const modalidade =
@@ -91,39 +79,35 @@ const token = (
 ).trim();
 
 const root = document.getElementById('convite');
-
 const $ = id => document.getElementById(id);
 
-const movimentoReduzido = window.matchMedia(
+const reduzido = matchMedia(
   '(prefers-reduced-motion: reduce)'
 ).matches;
 
-const TEMPO_TRANSICAO = movimentoReduzido
-  ? 0
-  : CONFIG_CONVITE.tempoTransicao;
-
-const TEMPO_ABERTURA = movimentoReduzido
-  ? 0
-  : CONFIG_CONVITE.tempoAbertura;
+const TEMPO_TRANSICAO = reduzido ? 0 : 350;
+const TEMPO_ABERTURA = reduzido ? 0 : 650;
 
 let dadosColacao = null;
 let dadosTaisan = null;
 let convidado = null;
 
 let paginas = [];
-let elementosPaginas = [];
-let promessasPaginas = [];
+let elementos = [];
+let carregamentos = [];
 
-let palcoConvite = null;
+let palco = null;
+let navegacao = null;
 
 let paginaAtual = 0;
 let autorizado = false;
 let emTransicao = false;
-let ocupado = false;
 let iniciando = false;
+let ocupado = false;
 
 let sequencia = 0;
 let geracao = 0;
+
 let presenteSelecionado = null;
 let eventoConfirmacao = 'colacao';
 
@@ -131,8 +115,6 @@ let toqueX = 0;
 let toqueY = 0;
 let toqueValido = false;
 let ultimoDeslize = 0;
-
-let avisoCarregamento = null;
 
 const cacheImagens = new Map();
 
@@ -162,12 +144,10 @@ function moeda(valor) {
 }
 
 function aguardar(ms) {
-  return new Promise(resolve => {
-    setTimeout(resolve, ms);
-  });
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function proximoQuadro() {
+function quadro() {
   return new Promise(resolve => {
     requestAnimationFrame(() => {
       requestAnimationFrame(resolve);
@@ -176,9 +156,14 @@ function proximoQuadro() {
 }
 
 function popupAberto() {
-  return Boolean(
-    document.querySelector('dialog[open]')
-  );
+  return Boolean(document.querySelector('dialog[open]'));
+}
+
+function podeNavegar() {
+  return autorizado &&
+    !emTransicao &&
+    !popupAberto() &&
+    Date.now() - ultimoDeslize > 350;
 }
 
 // ==========================================
@@ -187,357 +172,204 @@ function popupAberto() {
 
 function consultar(evento) {
   return new Promise((resolve, reject) => {
+    const callback = 'conviteCallback' + (++sequencia);
+    const script = document.createElement('script');
 
-    const callback =
-      'conviteCallback' + (++sequencia);
+    let terminou = false;
 
-    const script =
-      document.createElement('script');
+    function finalizar(erro, dados) {
+      if (terminou) return;
 
-    let timer;
-    let concluido = false;
-
-    function limpar() {
-
+      terminou = true;
       clearTimeout(timer);
-
       script.remove();
-
       delete window[callback];
 
+      erro ? reject(erro) : resolve(dados);
     }
 
-    function finalizar(erro, resposta) {
-
-      if (concluido) return;
-
-      concluido = true;
-
-      limpar();
-
-      if (erro) {
-        reject(erro);
-      } else {
-        resolve(resposta);
-      }
-
-    }
-
-    window[callback] = resposta => {
-      finalizar(null, resposta);
-    };
-
-    script.onerror = () => {
-      finalizar(
-        new Error('Falha na conexão.')
-      );
-    };
-
-    timer = setTimeout(() => {
-
-      finalizar(
-        new Error('Tempo de conexão excedido.')
-      );
-
+    const timer = setTimeout(() => {
+      finalizar(Error('Tempo de conexão excedido.'));
     }, 15000);
 
-    const url = new URL(
-      CONFIG_CONVITE.endpoint
-    );
+    window[callback] = dados => finalizar(null, dados);
+
+    script.onerror = () => {
+      finalizar(Error('Falha na conexão.'));
+    };
+
+    const url = new URL(CONFIG_CONVITE.endpoint);
 
     url.searchParams.set('token', token);
     url.searchParams.set('callback', callback);
     url.searchParams.set('_', Date.now());
 
     if (evento === 'taisan') {
-      url.searchParams.set(
-        'evento',
-        'taisan'
-      );
+      url.searchParams.set('evento', 'taisan');
     }
 
     script.src = url.toString();
-
     document.head.appendChild(script);
-
   });
 }
 
 // ==========================================
-// 6. CACHE E CARREGAMENTO DE IMAGENS
+// 6. CARREGAMENTO E CACHE DE IMAGENS
 // ==========================================
 
-function obterImagemCache(
-  caminho,
-  prioridade = 'auto'
-) {
-
+function obterImagem(caminho, prioridade = 'auto') {
   if (cacheImagens.has(caminho)) {
     return cacheImagens.get(caminho);
   }
 
-  const promessa = new Promise(
-    (resolve, reject) => {
+  const promessa = new Promise((resolve, reject) => {
+    const img = new Image();
 
-      const img = new Image();
+    img.decoding = 'async';
 
-      let terminou = false;
-
-      img.decoding = 'async';
-
-      if ('fetchPriority' in img) {
-        img.fetchPriority = prioridade;
-      }
-
-      function finalizar(erro) {
-
-        if (terminou) return;
-
-        terminou = true;
-
-        clearTimeout(timer);
-
-        img.onload = null;
-        img.onerror = null;
-
-        if (erro) {
-
-          reject(erro);
-
-        } else {
-
-          resolve(img);
-
-        }
-
-      }
-
-      const timer = setTimeout(() => {
-
-        finalizar(
-          new Error(
-            'Tempo excedido: ' + caminho
-          )
-        );
-
-      }, 15000);
-
-      img.onload = async () => {
-
-        try {
-
-          if (img.decode) {
-            await img.decode();
-          }
-
-        } catch (_) {}
-
-        finalizar(null);
-
-      };
-
-      img.onerror = () => {
-
-        finalizar(
-          new Error(
-            'Imagem indisponível: ' + caminho
-          )
-        );
-
-      };
-
-      img.src = caminho;
-
+    if ('fetchPriority' in img) {
+      img.fetchPriority = prioridade;
     }
-  );
+
+    let terminou = false;
+
+    function finalizar(erro) {
+      if (terminou) return;
+
+      terminou = true;
+      clearTimeout(timer);
+
+      img.onload = null;
+      img.onerror = null;
+
+      erro ? reject(erro) : resolve(img);
+    }
+
+    const timer = setTimeout(() => {
+      finalizar(Error('Imagem demorou para carregar.'));
+    }, 12000);
+
+    img.onload = async () => {
+      try {
+        if (img.decode) await img.decode();
+      } catch (_) {}
+
+      finalizar(null);
+    };
+
+    img.onerror = () => {
+      finalizar(Error('Imagem não encontrada: ' + caminho));
+    };
+
+    img.src = caminho;
+  });
 
   cacheImagens.set(caminho, promessa);
 
   promessa.catch(() => {
-
-    if (
-      cacheImagens.get(caminho) === promessa
-    ) {
+    if (cacheImagens.get(caminho) === promessa) {
       cacheImagens.delete(caminho);
     }
-
   });
 
   return promessa;
-
 }
 
-async function resolverImagem(
-  caminhos,
-  prioridade = 'auto'
-) {
-
-  const unicos = [...new Set(caminhos)];
-
-  for (const caminho of unicos) {
-
+async function resolverImagem(caminhos, prioridade = 'auto') {
+  for (const caminho of [...new Set(caminhos)]) {
     try {
-
-      return await obterImagemCache(
-        caminho,
-        prioridade
-      );
-
+      return await obterImagem(caminho, prioridade);
     } catch (_) {}
-
   }
 
-  throw new Error(
-    'Nenhuma imagem disponível.'
-  );
-
+  throw Error('Imagem indisponível.');
 }
 
 function caminhosArte(numero) {
-
-  const pasta =
-    CONFIG_CONVITE.pastaColacao;
+  const p = CONFIG_CONVITE.pastaColacao;
 
   return [
-    pasta + numero + '.webp',
-    pasta + numero + '.png',
-    pasta + numero + '.PNG',
-    pasta + numero + '.jpg',
-    pasta + numero + '.JPG'
+    p + numero + '.webp',
+    p + numero + '.png',
+    p + numero + '.PNG',
+    p + numero + '.jpg',
+    p + numero + '.JPG'
   ];
-
 }
 
 function caminhosFotoPadrao() {
-
-  const pasta =
-    CONFIG_CONVITE.pastaFotos;
+  const p = CONFIG_CONVITE.pastaFotos;
 
   return [
-    pasta + CONFIG_CONVITE.fotoPadrao,
-    pasta + 'sofia-beca.jpg',
-    pasta + 'sofia-beca.webp',
-    pasta + 'sofia-beca.png'
+    p + CONFIG_CONVITE.fotoPadrao,
+    p + 'sofia-beca.webp',
+    p + 'sofia-beca.jpg',
+    p + 'sofia-beca.png'
   ];
-
 }
 
 function caminhosFotoIndividual(nome) {
-
   const chave = normalizar(nome);
-
-  const pasta =
-    CONFIG_CONVITE.pastaFotos;
+  const p = CONFIG_CONVITE.pastaFotos;
 
   if (FOTOS[chave]) {
-
     const arquivo = FOTOS[chave];
+    const base = arquivo.replace(/\.[^.]+$/, '');
 
-    const base = arquivo.replace(
-      /\.[^.]+$/,
-      ''
-    );
-
-    return [...new Set([
-      pasta + arquivo,
-      pasta + base + '.webp',
-      pasta + base + '.jpg',
-      pasta + base + '.JPG'
-    ])];
-
+    return [
+      p + arquivo,
+      p + base + '.webp',
+      p + base + '.jpg',
+      p + base + '.JPG'
+    ];
   }
 
   if (FOTOS_PENDENTES[chave]) {
-
     const base = FOTOS_PENDENTES[chave];
 
     return [
-      pasta + base + '.webp',
-      pasta + base + '.JPG',
-      pasta + base + '.jpg',
-      pasta + base + '.png'
+      p + base + '.webp',
+      p + base + '.JPG',
+      p + base + '.jpg',
+      p + base + '.png'
     ];
-
   }
 
   return [];
-
 }
 
 async function obterFoto(nome) {
+  const individual = caminhosFotoIndividual(nome);
 
-  const individuais =
-    caminhosFotoIndividual(nome);
-
-  if (individuais.length) {
-
+  if (individual.length) {
     try {
-
-      return await resolverImagem(
-        individuais,
-        'high'
-      );
-
+      return await resolverImagem(individual, 'high');
     } catch (_) {}
-
   }
 
-  return resolverImagem(
-    caminhosFotoPadrao(),
-    'high'
-  );
-
+  return resolverImagem(caminhosFotoPadrao(), 'high');
 }
 
-// A capa e a frase são carregadas
-// antes da validação terminar.
+// Pré-carregamento imediato.
 
-const promessaCapa = resolverImagem(
-  caminhosArte(1),
-  'high'
-);
-
-const promessaFrase = resolverImagem(
-  caminhosArte(2),
-  'high'
-);
-
-promessaCapa.catch(() => null);
-promessaFrase.catch(() => null);
-
-// A foto padrão também fica disponível
-// enquanto o convite é validado.
-
-resolverImagem(
-  caminhosFotoPadrao(),
-  'low'
-).catch(() => null);
+resolverImagem(caminhosArte(1), 'high').catch(() => null);
+resolverImagem(caminhosArte(2), 'high').catch(() => null);
+resolverImagem(caminhosFotoPadrao(), 'low').catch(() => null);
 
 // ==========================================
 // 7. ORDEM DAS PÁGINAS
 // ==========================================
 
 function montarPaginas() {
-
-  const dia21 =
-    convidado.data === '21/01/2027';
+  const dia21 = convidado.data === '21/01/2027';
 
   paginas = [
-    {
-      tipo: 'capa',
-      arte: 1
-    },
-    {
-      tipo: 'foto'
-    },
-    {
-      tipo: 'mensagem',
-      arte: 2
-    }
+    { tipo: 'capa', arte: 1 },
+    { tipo: 'foto' },
+    { tipo: 'mensagem', arte: 2 }
   ];
 
   if (modalidade === 'colacao') {
-
     paginas.push(
       {
         tipo: 'data-colacao',
@@ -548,180 +380,100 @@ function montarPaginas() {
         arte: 5
       }
     );
-
   }
 
   if (dadosTaisan) {
-
     if (modalidade === 'colacao') {
-
       paginas.push({
         tipo: 'transicao-jantar',
         arte: 6
       });
-
     }
 
     paginas.push(
-      {
-        tipo: 'local-taisan',
-        arte: 7
-      },
-      {
-        tipo: 'cortesia',
-        arte: 8
-      },
-      {
-        tipo: 'rsvp-taisan',
-        arte: 9
-      }
+      { tipo: 'local-taisan', arte: 7 },
+      { tipo: 'cortesia', arte: 8 },
+      { tipo: 'rsvp-taisan', arte: 9 }
     );
-
   }
 
   paginas.push(
-    {
-      tipo: 'presentes-1',
-      arte: 10
-    },
-    {
-      tipo: 'presentes-2',
-      arte: 11
-    },
-    {
-      tipo: 'agradecimento',
-      arte: 12
-    }
+    { tipo: 'presentes-1', arte: 10 },
+    { tipo: 'presentes-2', arte: 11 },
+    { tipo: 'agradecimento', arte: 12 }
   );
-
 }
 
 // ==========================================
 // 8. BOTÕES TRANSPARENTES
 // ==========================================
 
-function posicionar(
-  el,
-  x,
-  y,
-  largura,
-  altura
-) {
-
+function posicionar(el, x, y, largura, altura) {
   el.style.left = x + '%';
   el.style.top = y + '%';
   el.style.width = largura + '%';
   el.style.height = altura + '%';
-
 }
 
-function botao(
-  secao,
-  nome,
-  area,
-  acao
-) {
-
-  const b =
-    document.createElement('button');
+function botao(secao, nome, area, acao) {
+  const b = document.createElement('button');
 
   b.className = 'hot';
   b.type = 'button';
 
-  b.setAttribute(
-    'aria-label',
-    nome
-  );
-
+  b.setAttribute('aria-label', nome);
   posicionar(b, ...area);
 
   b.addEventListener('click', e => {
-
     e.preventDefault();
     e.stopPropagation();
 
-    if (
-      emTransicao ||
-      popupAberto() ||
-      Date.now() - ultimoDeslize < 450
-    ) {
-      return;
-    }
+    if (!podeNavegar()) return;
 
     acao();
-
   });
 
   secao.appendChild(b);
 
   return b;
-
 }
 
-function localizacao(
-  secao,
-  url,
-  area
-) {
-
+function localizacao(secao, url, area) {
   let destino;
 
   try {
-
     destino = new URL(url);
-
-    if (destino.protocol !== 'https:') {
-      return;
-    }
-
+    if (destino.protocol !== 'https:') return;
   } catch (_) {
-
     return;
-
   }
 
-  const a =
-    document.createElement('a');
+  const a = document.createElement('a');
 
   a.className = 'hot';
   a.href = destino.href;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
 
-  a.setAttribute(
-    'aria-label',
-    'Ver localização'
-  );
-
+  a.setAttribute('aria-label', 'Ver localização');
   posicionar(a, ...area);
 
   a.addEventListener('click', e => {
-
     e.stopPropagation();
 
-    if (
-      emTransicao ||
-      Date.now() - ultimoDeslize < 450
-    ) {
+    if (!podeNavegar()) {
       e.preventDefault();
     }
-
   });
 
   secao.appendChild(a);
-
 }
 
 // ==========================================
 // 9. BOTÕES DE CONFIRMAÇÃO
 // ==========================================
 
-function botaoConfirmacao(
-  secao,
-  evento,
-  area
-) {
-
+function botaoConfirmacao(secao, evento, area) {
   const dados = evento === 'taisan'
     ? dadosTaisan
     : dadosColacao;
@@ -732,7 +484,6 @@ function botaoConfirmacao(
     dados.podeConfirmar &&
     dados.situacao === 'Pendente'
   ) {
-
     botao(
       secao,
       'Confirmar presença',
@@ -741,48 +492,29 @@ function botaoConfirmacao(
     );
 
     return;
-
   }
 
-  const status =
-    document.createElement('div');
+  const status = document.createElement('div');
 
   status.className = 'status-rsvp';
 
   posicionar(status, ...area);
 
-  if (dados.situacao === 'Confirmado') {
-
-    status.textContent =
-      'PRESENÇA CONFIRMADA';
-
-  } else if (
-    dados.situacao === 'Não comparecerá'
-  ) {
-
-    status.textContent =
-      'RESPOSTA REGISTRADA';
-
-  } else {
-
-    status.textContent =
-      'CONFIRMAÇÕES ENCERRADAS';
-
-  }
+  status.textContent =
+    dados.situacao === 'Confirmado'
+      ? 'PRESENÇA CONFIRMADA'
+      : dados.situacao === 'Não comparecerá'
+        ? 'RESPOSTA REGISTRADA'
+        : 'CONFIRMAÇÕES ENCERRADAS';
 
   secao.appendChild(status);
-
 }
 
 // ==========================================
-// 10. PRESENTES NAS DUAS PÁGINAS
+// 10. BOTÕES DOS PRESENTES
 // ==========================================
 
-function montarBotoesPresentes(
-  secao,
-  parte
-) {
-
+function montarBotoesPresentes(secao, parte) {
   const numeros = parte === 1
     ? [1, 2, 5, 6, 9, 10, 13, 14]
     : [3, 4, 7, 8, 11, 12, 15, 16];
@@ -796,190 +528,207 @@ function montarBotoesPresentes(
     : [29.3, 41, 52.6, 64.2];
 
   numeros.forEach((numero, i) => {
-
     const linha = Math.floor(i / 2);
     const coluna = i % 2;
 
     botao(
       secao,
       'Deferir pedido ' + numero,
-      [
-        xs[coluna],
-        ys[linha],
-        40,
-        10.9
-      ],
+      [xs[coluna], ys[linha], 40, 10.9],
       () => abrirPresente(numero - 1)
     );
-
   });
-
 }
 
 // ==========================================
-// 11. CONTROLES DE CADA PÁGINA
+// 11. CONTROLES DAS PÁGINAS
 // ==========================================
 
-function adicionarControles(
-  secao,
-  pagina
-) {
-
+function adicionarControles(secao, pagina) {
   switch (pagina.tipo) {
-
     case 'capa':
-
       botao(
         secao,
         'Abrir convite',
         [30, 66, 40, 18],
         () => mostrarPagina(1)
       );
-
       break;
 
     case 'data-colacao':
-
       localizacao(
         secao,
         dadosColacao.localizacao,
         [10, 63, 81, 8.5]
       );
-
       break;
 
     case 'rsvp-colacao':
-
       botaoConfirmacao(
         secao,
         'colacao',
         [15, 58.4, 70, 6.3]
       );
-
       break;
 
     case 'local-taisan':
-
       localizacao(
         secao,
         dadosTaisan.localizacao,
         [10, 61.7, 80, 7.5]
       );
-
       break;
 
     case 'rsvp-taisan':
-
       botaoConfirmacao(
         secao,
         'taisan',
         [15, 69.8, 70, 6.5]
       );
-
       break;
 
     case 'presentes-1':
-
-      montarBotoesPresentes(
-        secao,
-        1
-      );
-
+      montarBotoesPresentes(secao, 1);
       break;
 
     case 'presentes-2':
-
-      montarBotoesPresentes(
-        secao,
-        2
-      );
-
+      montarBotoesPresentes(secao, 2);
       break;
-
   }
-
 }
 
-function atualizarControlesPagina(indice) {
-
-  const pagina = paginas[indice];
-
-  const secao =
-    elementosPaginas[indice];
-
-  if (!pagina || !secao) return;
-
-  if (
-    pagina.tipo !== 'rsvp-colacao' &&
-    pagina.tipo !== 'rsvp-taisan'
-  ) {
-    return;
-  }
-
-  secao
-    .querySelectorAll(
-      '.hot,.status-rsvp'
-    )
-    .forEach(el => el.remove());
-
-  adicionarControles(
-    secao,
-    pagina
-  );
-
-}
-
-// ==========================================
-// 12. CONSTRUÇÃO DO PALCO
-// ==========================================
-
-function definirAtiva(
-  secao,
-  ativa
-) {
-
-  secao.classList.toggle(
-    'ativa',
-    ativa
-  );
+function definirAtiva(secao, ativa) {
+  secao.classList.toggle('ativa', ativa);
 
   secao.setAttribute(
     'aria-hidden',
     ativa ? 'false' : 'true'
   );
 
-  secao
-    .querySelectorAll('button,a')
-    .forEach(el => {
-
-      el.tabIndex = ativa ? 0 : -1;
-
-    });
-
+  secao.querySelectorAll('button,a').forEach(el => {
+    el.tabIndex = ativa ? 0 : -1;
+  });
 }
 
+function atualizarControlesPagina(indice) {
+  const pagina = paginas[indice];
+  const secao = elementos[indice];
+
+  if (!pagina || !secao) return;
+
+  if (!['rsvp-colacao', 'rsvp-taisan'].includes(pagina.tipo)) {
+    return;
+  }
+
+  secao.querySelectorAll('.hot,.status-rsvp')
+    .forEach(el => el.remove());
+
+  adicionarControles(secao, pagina);
+
+  definirAtiva(secao, indice === paginaAtual);
+}
+
+// ==========================================
+// 12. NAVEGAÇÃO — VOLTAR E AVANÇAR
+// ==========================================
+
+function criarNavegacao() {
+  const nav = document.createElement('div');
+
+  nav.className = 'navegacao';
+
+  nav.innerHTML = `
+    <button
+      type="button"
+      class="seta-nav voltar"
+      id="nav-voltar"
+      aria-label="Voltar página">
+      &#8249;
+    </button>
+
+    <button
+      type="button"
+      class="seta-nav avancar"
+      id="nav-avancar"
+      aria-label="Avançar página">
+      &#8250;
+    </button>
+
+    <div
+      class="contador-paginas"
+      id="nav-contador">
+    </div>
+  `;
+
+  const voltar = nav.querySelector('#nav-voltar');
+  const avancar = nav.querySelector('#nav-avancar');
+
+  voltar.addEventListener('click', e => {
+    e.stopPropagation();
+
+    if (podeNavegar()) {
+      mostrarPagina(paginaAtual - 1);
+    }
+  });
+
+  avancar.addEventListener('click', e => {
+    e.stopPropagation();
+
+    if (podeNavegar()) {
+      mostrarPagina(paginaAtual + 1);
+    }
+  });
+
+  return nav;
+}
+
+function atualizarNavegacao() {
+  if (!navegacao) return;
+
+  const voltar = navegacao.querySelector('#nav-voltar');
+  const avancar = navegacao.querySelector('#nav-avancar');
+  const contador = navegacao.querySelector('#nav-contador');
+
+  // Mantém a capa original sem setas.
+  navegacao.hidden = paginaAtual === 0;
+
+  voltar.disabled = paginaAtual === 0;
+  avancar.disabled = paginaAtual === paginas.length - 1;
+
+  voltar.hidden = paginaAtual === 0;
+  avancar.hidden = paginaAtual === paginas.length - 1;
+
+  contador.textContent =
+    (paginaAtual + 1) + ' / ' + paginas.length;
+}
+
+// ==========================================
+// 13. CONSTRUÇÃO DO PALCO
+// ==========================================
+
 function construirPalco() {
+  elementos = [];
+  carregamentos = [];
 
-  elementosPaginas = [];
-  promessasPaginas = [];
-
-  palcoConvite =
-    document.createElement('div');
-
-  palcoConvite.className = 'palco';
+  palco = document.createElement('div');
+  palco.className = 'palco';
 
   paginas.forEach((pagina, indice) => {
-
-    const secao =
-      document.createElement('section');
+    const secao = document.createElement('section');
 
     secao.className = 'pagina';
-
     secao.dataset.indice = indice;
     secao.dataset.tipo = pagina.tipo;
 
-    const img =
-      document.createElement('img');
+    if (pagina.tipo === 'foto') {
+      secao.classList.add('fotografia');
+    }
+
+    if (pagina.tipo === 'mensagem') {
+      secao.classList.add('frase-sobreposta');
+    }
+
+    const img = document.createElement('img');
 
     img.alt = pagina.tipo === 'foto'
       ? 'Fotografia de formatura'
@@ -988,603 +737,358 @@ function construirPalco() {
     img.draggable = false;
     img.decoding = 'async';
 
-    if (pagina.tipo === 'foto') {
-
-      secao.classList.add(
-        'fotografia'
-      );
-
-    }
-
-    if (pagina.tipo === 'mensagem') {
-
-      secao.classList.add(
-        'frase-sobreposta'
-      );
-
-    }
-
     secao.appendChild(img);
 
-    adicionarControles(
-      secao,
-      pagina
-    );
+    adicionarControles(secao, pagina);
+    definirAtiva(secao, false);
 
-    definirAtiva(
-      secao,
-      false
-    );
-
-    palcoConvite.appendChild(secao);
-
-    elementosPaginas.push(secao);
-
+    palco.appendChild(secao);
+    elementos.push(secao);
   });
 
-  palcoConvite.addEventListener(
-    'click',
-    e => {
+  navegacao = criarNavegacao();
+  palco.appendChild(navegacao);
 
-      if (
-        !autorizado ||
-        emTransicao ||
-        popupAberto()
-      ) {
-        return;
-      }
+  palco.addEventListener('click', e => {
+    if (!podeNavegar()) return;
 
-      if (
-        Date.now() - ultimoDeslize < 450
-      ) {
-        return;
-      }
-
-      if (
-        e.target.closest(
-          'button,a,input,textarea,label,dialog'
-        )
-      ) {
-        return;
-      }
-
-      mostrarPagina(
-        paginaAtual + 1
-      );
-
+    if (e.target.closest('button,a,input,textarea,label')) {
+      return;
     }
-  );
 
-  return palcoConvite;
+    if (paginaAtual === 0) {
+      mostrarPagina(1);
+      return;
+    }
 
+    const rect = palco.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+
+    // Metade esquerda: voltar.
+    // Metade direita: avançar.
+
+    if (x < 0.5) {
+      mostrarPagina(paginaAtual - 1);
+    } else {
+      mostrarPagina(paginaAtual + 1);
+    }
+  });
+
+  return palco;
 }
 
 // ==========================================
-// 13. PRÉ-CARREGAMENTO DAS PÁGINAS
+// 14. PRÉ-CARREGAMENTO
 // ==========================================
 
 function prepararPagina(indice) {
-
-  if (
-    indice < 0 ||
-    indice >= paginas.length
-  ) {
-
+  if (indice < 0 || indice >= paginas.length) {
     return Promise.resolve(null);
-
   }
 
-  if (promessasPaginas[indice]) {
-
-    return promessasPaginas[indice];
-
+  if (carregamentos[indice]) {
+    return carregamentos[indice];
   }
 
   const geracaoAtual = geracao;
-
   const pagina = paginas[indice];
+  const secao = elementos[indice];
+  const img = secao.querySelector('img');
 
-  const secao =
-    elementosPaginas[indice];
+  const origem = pagina.tipo === 'foto'
+    ? obterFoto(convidado.nome)
+    : resolverImagem(
+        caminhosArte(pagina.arte),
+        indice <= 2 ? 'high' : 'auto'
+      );
 
-  const destino =
-    secao.querySelector('img');
-
-  const prioridade =
-    indice <= 2 ? 'high' : 'auto';
-
-  let carregamento;
-
-  if (pagina.tipo === 'foto') {
-
-    carregamento = obterFoto(
-      convidado.nome
-    );
-
-  } else {
-
-    carregamento = resolverImagem(
-      caminhosArte(pagina.arte),
-      prioridade
-    );
-
-  }
-
-  const promessa = carregamento.then(
-    async imagem => {
-
-      if (geracaoAtual !== geracao) {
-
-        throw new Error(
-          'Carregamento substituído.'
-        );
-
-      }
-
-      destino.src = imagem.src;
-
-      if (destino.decode) {
-
-        try {
-
-          await destino.decode();
-
-        } catch (_) {}
-
-      }
-
-      if (
-        indice === 0 &&
-        imagem.naturalWidth &&
-        imagem.naturalHeight
-      ) {
-
-        palcoConvite.style.aspectRatio =
-          imagem.naturalWidth +
-          ' / ' +
-          imagem.naturalHeight;
-
-      }
-
-      return secao;
-
+  const promessa = origem.then(async imagem => {
+    if (geracaoAtual !== geracao) {
+      throw Error('Carregamento substituído.');
     }
-  );
 
-  promessasPaginas[indice] = promessa;
+    img.src = imagem.src;
 
-  promessa.catch(() => {
+    try {
+      if (img.decode) await img.decode();
+    } catch (_) {}
 
     if (
-      geracaoAtual === geracao &&
-      promessasPaginas[indice] === promessa
+      indice === 0 &&
+      imagem.naturalWidth &&
+      imagem.naturalHeight
     ) {
-
-      promessasPaginas[indice] = null;
-
+      palco.style.aspectRatio =
+        imagem.naturalWidth + ' / ' + imagem.naturalHeight;
     }
 
+    return secao;
+  });
+
+  carregamentos[indice] = promessa;
+
+  promessa.catch(() => {
+    if (
+      geracaoAtual === geracao &&
+      carregamentos[indice] === promessa
+    ) {
+      carregamentos[indice] = null;
+    }
   });
 
   return promessa;
-
 }
 
-async function carregarRestantes(
-  geracaoAtual
-) {
-
-  // Prioriza fotografia e frase antes
-  // de iniciar as demais artes.
-
+async function carregarRestantes(geracaoAtual) {
   await Promise.allSettled([
     prepararPagina(1),
     prepararPagina(2)
   ]);
 
-  for (
-    let i = 3;
-    i < paginas.length;
-    i += 2
-  ) {
-
-    if (geracaoAtual !== geracao) {
-
-      return;
-
-    }
+  for (let i = 3; i < paginas.length; i += 2) {
+    if (geracaoAtual !== geracao) return;
 
     await Promise.allSettled([
       prepararPagina(i),
       prepararPagina(i + 1)
     ]);
-
   }
-
 }
 
-// ==========================================
-// 14. AVISO DE CARREGAMENTO
-// ==========================================
+function exibirCarregamento(mostrar, mensagem = 'Carregando…') {
+  if (!palco) return;
 
-function exibirCarregamento(
-  mostrar,
-  mensagem = 'Carregando…'
-) {
-
-  if (!palcoConvite) return;
+  let aviso = palco.querySelector('.carregando-pagina');
 
   if (!mostrar) {
-
-    if (avisoCarregamento) {
-
-      avisoCarregamento.remove();
-
-      avisoCarregamento = null;
-
-    }
-
+    if (aviso) aviso.remove();
     return;
-
   }
 
-  if (!avisoCarregamento) {
-
-    avisoCarregamento =
-      document.createElement('div');
-
-    avisoCarregamento.className =
-      'carregando-pagina';
-
-    avisoCarregamento.setAttribute(
-      'role',
-      'status'
-    );
-
-    palcoConvite.appendChild(
-      avisoCarregamento
-    );
-
+  if (!aviso) {
+    aviso = document.createElement('div');
+    aviso.className = 'carregando-pagina';
+    aviso.setAttribute('role', 'status');
+    palco.appendChild(aviso);
   }
 
-  avisoCarregamento.textContent =
-    mensagem;
-
+  aviso.textContent = mensagem;
 }
 
 // ==========================================
-// 15. TRANSIÇÕES ENTRE PÁGINAS
+// 15. TRANSIÇÕES NOS DOIS SENTIDOS
 // ==========================================
 
 async function mostrarPagina(indice) {
-
   if (
     !autorizado ||
     emTransicao ||
     popupAberto()
-  ) {
+  ) return;
 
+  if (indice < 0 || indice >= paginas.length) {
     return;
-
   }
 
-  if (
-    indice < 0 ||
-    indice >= paginas.length
-  ) {
-
-    return;
-
-  }
-
-  const anterior =
-    elementosPaginas.find(el =>
-
-      el.classList.contains('ativa')
-
-    );
-
-  const destino =
-    elementosPaginas[indice];
-
-  if (!destino) return;
-
-  if (anterior === destino) {
-
+  if (indice === paginaAtual) {
     atualizarControlesPagina(indice);
-
     return;
-
   }
 
-  emTransicao = true;
-
+  const anterior = elementos[paginaAtual];
+  const destino = elementos[indice];
+  const palcoAtual = palco;
   const geracaoAtual = geracao;
 
-  const palcoAtual = palcoConvite;
+  if (!anterior || !destino) return;
 
-  palcoAtual.classList.add(
-    'em-transicao'
-  );
+  emTransicao = true;
+  palcoAtual.classList.add('em-transicao');
 
-  let avisoTimer = setTimeout(() => {
-
+  const timer = setTimeout(() => {
     exibirCarregamento(true);
+  }, 650);
 
-  }, 700);
+  let falhou = false;
 
   try {
-
-    // Mantém a página atual até que a
-    // próxima imagem esteja pronta.
+    // A página anterior permanece na tela
+    // até a próxima imagem estar carregada.
 
     await prepararPagina(indice);
 
-    if (geracaoAtual !== geracao) {
+    if (geracaoAtual !== geracao) return;
 
-      return;
-
-    }
-
-    clearTimeout(avisoTimer);
-
+    clearTimeout(timer);
     exibirCarregamento(false);
 
-    if (!anterior) {
-
-      destino.style.zIndex = '2';
-
-      destino.classList.add(
-        'visivel'
-      );
-
-      definirAtiva(
-        destino,
-        true
-      );
-
-      paginaAtual = indice;
-
-      return;
-
-    }
-
     const abertura =
-      anterior.dataset.tipo === 'capa' &&
-      destino.dataset.tipo === 'foto';
+      paginas[paginaAtual].tipo === 'capa' &&
+      paginas[indice].tipo === 'foto';
 
     const sobreposicao =
-      anterior.dataset.tipo === 'foto' &&
-      destino.dataset.tipo === 'mensagem';
-
-    definirAtiva(
-      anterior,
-      false
-    );
-
-    destino.classList.remove(
-      'saindo',
-      'capa-saindo'
-    );
-
-    destino.style.zIndex = '3';
-
-    anterior.style.zIndex = '2';
-
-    if (abertura) {
-
-      // Revela a fotografia por baixo
-      // da capa antes de iniciar o efeito.
-
-      destino.style.zIndex = '2';
-
-      destino.style.transition = 'none';
-
-      destino.classList.add(
-        'visivel'
+      (
+        paginas[paginaAtual].tipo === 'foto' &&
+        paginas[indice].tipo === 'mensagem'
+      ) ||
+      (
+        paginas[paginaAtual].tipo === 'mensagem' &&
+        paginas[indice].tipo === 'foto'
       );
 
+    definirAtiva(anterior, false);
+
+    destino.style.zIndex = '3';
+    anterior.style.zIndex = '2';
+
+    destino.classList.remove('capa-saindo');
+    destino.style.transform = '';
+    destino.style.transitionDuration = '';
+
+    if (abertura) {
+      destino.style.zIndex = '2';
       anterior.style.zIndex = '4';
 
-      await proximoQuadro();
+      destino.style.transition = 'none';
+      destino.classList.add('visivel');
+
+      await quadro();
 
       destino.style.transition = '';
 
-      anterior.classList.add(
-        'capa-saindo'
-      );
+      anterior.classList.add('capa-saindo');
 
-      await aguardar(
-        TEMPO_ABERTURA
-      );
+      await aguardar(TEMPO_ABERTURA);
 
     } else {
-
-      // A frase ou a próxima arte entra
-      // por cima da página anterior.
-
       destino.style.transition = 'none';
-
-      destino.classList.remove(
-        'visivel'
-      );
-
       destino.style.visibility = 'visible';
 
-      await proximoQuadro();
+      destino.classList.remove('visivel');
+
+      await quadro();
 
       destino.style.transition = '';
 
       if (sobreposicao) {
-
         destino.style.transitionDuration =
           TEMPO_ABERTURA + 'ms';
-
       }
 
-      destino.classList.add(
-        'visivel'
-      );
+      destino.classList.add('visivel');
 
       await aguardar(
         sobreposicao
           ? TEMPO_ABERTURA
           : TEMPO_TRANSICAO
       );
-
-      destino.style.transitionDuration = '';
-
     }
 
-    if (geracaoAtual !== geracao) {
+    if (geracaoAtual !== geracao) return;
 
-      return;
+    // Limpa as camadas antigas somente
+    // depois de concluir a transição.
 
-    }
-
-    // Remove as camadas antigas somente
-    // depois que a transição terminou.
-
-    elementosPaginas.forEach(el => {
-
+    elementos.forEach(el => {
       if (el === destino) return;
 
       el.classList.remove(
         'visivel',
-        'saindo',
+        'ativa',
         'capa-saindo'
       );
 
-      el.style.zIndex = '0';
       el.style.visibility = '';
       el.style.transition = '';
       el.style.transitionDuration = '';
+      el.style.transform = '';
+      el.style.zIndex = '0';
 
-      definirAtiva(
-        el,
-        false
-      );
-
+      definirAtiva(el, false);
     });
 
     destino.style.visibility = '';
-
+    destino.style.transition = '';
+    destino.style.transitionDuration = '';
+    destino.style.transform = '';
     destino.style.zIndex = '2';
 
-    destino.classList.add(
-      'visivel'
-    );
-
-    definirAtiva(
-      destino,
-      true
-    );
+    destino.classList.add('visivel');
 
     paginaAtual = indice;
 
+    definirAtiva(destino, true);
+
     atualizarControlesPagina(indice);
+    atualizarNavegacao();
 
-    // Mantém as próximas páginas prontas.
+    // Pré-carrega páginas anteriores
+    // e posteriores para permitir voltar.
 
-    prepararPagina(
-      indice + 1
-    ).catch(() => null);
-
-    prepararPagina(
+    [
+      indice - 1,
+      indice + 1,
       indice + 2
-    ).catch(() => null);
+    ].forEach(i => {
+      prepararPagina(i).catch(() => null);
+    });
 
   } catch (erro) {
-
     console.error(erro);
-
-    if (geracaoAtual !== geracao) {
-
-      return;
-
-    }
-
-    // Em caso de falha, preserva a página
-    // anterior em vez de deixar a tela preta.
+    falhou = true;
 
     destino.classList.remove(
       'visivel',
-      'saindo',
+      'ativa',
       'capa-saindo'
     );
 
     destino.style.visibility = '';
     destino.style.transition = '';
     destino.style.transitionDuration = '';
+    destino.style.zIndex = '0';
 
-    definirAtiva(
-      destino,
-      false
+    definirAtiva(destino, false);
+
+    anterior.classList.remove('capa-saindo');
+    anterior.classList.add('visivel');
+
+    anterior.style.zIndex = '2';
+
+    definirAtiva(anterior, true);
+
+    exibirCarregamento(
+      true,
+      'Toque novamente para continuar.'
     );
-
-    if (anterior) {
-
-      anterior.classList.add(
-        'visivel'
-      );
-
-      anterior.classList.remove(
-        'saindo',
-        'capa-saindo'
-      );
-
-      anterior.style.zIndex = '2';
-
-      definirAtiva(
-        anterior,
-        true
-      );
-
-      exibirCarregamento(
-        true,
-        'Toque novamente para continuar.'
-      );
-
-    } else {
-
-      mostrarAviso(
-        'Não foi possível carregar o convite.',
-        true
-      );
-
-    }
 
   } finally {
+    clearTimeout(timer);
 
-    clearTimeout(avisoTimer);
-
-    palcoAtual.classList.remove(
-      'em-transicao'
-    );
+    palcoAtual.classList.remove('em-transicao');
 
     if (geracaoAtual === geracao) {
-
       emTransicao = false;
 
+      if (!falhou) {
+        exibirCarregamento(false);
+      }
+
+      atualizarNavegacao();
     }
-
   }
-
 }
 
 // ==========================================
-// 16. POP-UP DOS PRESENTES
+// 16. POP-UPS DOS PRESENTES
 // ==========================================
 
 function criarPopupPresentes() {
-
-  const dialog =
-    document.createElement('dialog');
+  const dialog = document.createElement('dialog');
 
   dialog.id = 'gift-dialog';
 
   dialog.innerHTML = `
-
     <button
       class="fechar"
       id="gift-close"
@@ -1598,7 +1102,6 @@ function criarPopupPresentes() {
     <h2>PEDIDO DEFERIDO</h2>
 
     <p id="gift-number"></p>
-
     <p id="gift-name"></p>
 
     <hr>
@@ -1608,7 +1111,6 @@ function criarPopupPresentes() {
     <p id="gift-amount"></p>
 
     <div id="gift-free" hidden>
-
       <label for="gift-value">
         Escolha o valor (mínimo R$ 50,00)
       </label>
@@ -1620,7 +1122,6 @@ function criarPopupPresentes() {
         step="0.01"
         value="50"
         inputmode="decimal">
-
     </div>
 
     <div class="gift-details">
@@ -1635,89 +1136,54 @@ function criarPopupPresentes() {
 
       <small>CHAVE PIX ALEATÓRIA</small>
 
-      <div id="gift-key">
-        ${CONFIG_CONVITE.pix}
-      </div>
+      <div id="gift-key">${CONFIG_CONVITE.pix}</div>
 
       <button
         type="button"
         class="botao-principal"
         id="gift-copy">
-
         COPIAR CHAVE PIX
-
       </button>
 
-      <p
-        id="gift-copy-status"
-        role="status">
-      </p>
+      <p id="gift-copy-status" role="status"></p>
 
     </div>
 
     <p>
-
-      Confira o nome da beneficiária
-      no aplicativo do banco antes de
-      transferir. O pagamento é voluntário.
-
+      Confira o nome da beneficiária no aplicativo
+      do banco antes de transferir.
+      O pagamento é voluntário.
     </p>
 
     <button
       class="botao-secundario"
       type="button"
       id="gift-close-bottom">
-
       RECONSIDERAR PEDIDO
-
     </button>
 
     <hr>
 
     <p class="gift-sign">
-
       Nestes termos, agradeço o deferimento.
       <br>
       Dra. Sofia Souza
-
     </p>
-
   `;
 
   document.body.appendChild(dialog);
 
-  $('gift-close').onclick = () => {
-
-    dialog.close();
-
-  };
-
-  $('gift-close-bottom').onclick = () => {
-
-    dialog.close();
-
-  };
-
+  $('gift-close').onclick = () => dialog.close();
+  $('gift-close-bottom').onclick = () => dialog.close();
   $('gift-copy').onclick = copiarPix;
 
   dialog.addEventListener('close', () => {
-
     document.body.style.overflow = '';
-
   });
-
 }
 
 function abrirPresente(indice) {
-
-  if (
-    emTransicao ||
-    popupAberto()
-  ) {
-
-    return;
-
-  }
+  if (emTransicao || popupAberto()) return;
 
   const presente = PRESENTES[indice];
 
@@ -1726,35 +1192,27 @@ function abrirPresente(indice) {
   presenteSelecionado = indice;
 
   $('gift-number').textContent =
-    'PEDIDO Nº ' +
-    String(indice + 1).padStart(2, '0');
+    'PEDIDO Nº ' + String(indice + 1).padStart(2, '0');
 
-  $('gift-name').textContent =
-    presente[0];
+  $('gift-name').textContent = presente[0];
 
-  const livre =
-    presente[1] === null;
+  const livre = presente[1] === null;
 
   $('gift-free').hidden = !livre;
-
   $('gift-amount').hidden = livre;
 
   $('gift-amount').textContent =
     livre ? '' : moeda(presente[1]);
 
   $('gift-value').value = '50';
-
   $('gift-copy-status').textContent = '';
 
   $('gift-dialog').showModal();
 
-  document.body.style.overflow =
-    'hidden';
-
+  document.body.style.overflow = 'hidden';
 }
 
 async function copiarPix() {
-
   const campo = $('gift-value');
 
   if (
@@ -1765,18 +1223,15 @@ async function copiarPix() {
       campo.valueAsNumber < 50
     )
   ) {
-
     campo.reportValidity();
 
     $('gift-copy-status').textContent =
       'Informe um valor de pelo menos R$ 50,00.';
 
     return;
-
   }
 
   try {
-
     await navigator.clipboard.writeText(
       CONFIG_CONVITE.pix
     );
@@ -1785,61 +1240,41 @@ async function copiarPix() {
       'Chave Pix copiada! Abra seu aplicativo bancário para concluir.';
 
   } catch (_) {
+    const auxiliar = document.createElement('textarea');
 
-    const auxiliar =
-      document.createElement('textarea');
-
-    auxiliar.value =
-      CONFIG_CONVITE.pix;
-
+    auxiliar.value = CONFIG_CONVITE.pix;
     auxiliar.style.position = 'fixed';
     auxiliar.style.opacity = '0';
 
-    $('gift-dialog').appendChild(
-      auxiliar
-    );
+    $('gift-dialog').appendChild(auxiliar);
 
     auxiliar.select();
 
     let copiado = false;
 
     try {
-
-      copiado =
-        document.execCommand('copy');
-
+      copiado = document.execCommand('copy');
     } catch (_) {}
 
     auxiliar.remove();
 
     if (copiado) {
-
       $('gift-copy-status').textContent =
         'Chave Pix copiada!';
-
     } else {
+      const range = document.createRange();
 
-      const range =
-        document.createRange();
+      range.selectNodeContents($('gift-key'));
 
-      range.selectNodeContents(
-        $('gift-key')
-      );
-
-      const selecao =
-        window.getSelection();
+      const selecao = window.getSelection();
 
       selecao.removeAllRanges();
-
       selecao.addRange(range);
 
       $('gift-copy-status').textContent =
         'Selecione e copie a chave manualmente.';
-
     }
-
   }
-
 }
 
 // ==========================================
@@ -1847,68 +1282,48 @@ async function copiarPix() {
 // ==========================================
 
 function criarPopupConfirmacao() {
-
-  const dialog =
-    document.createElement('dialog');
+  const dialog = document.createElement('dialog');
 
   dialog.id = 'rsvp-dialog';
 
   dialog.innerHTML = `
-
     <button
       type="button"
       class="fechar"
       id="rsvp-close"
       aria-label="Fechar">
-
       ✕
-
     </button>
 
     <div class="monograma">SS</div>
 
     <h2 id="rsvp-heading"></h2>
 
-    <p
-      id="rsvp-nome"
-      class="centralizado dourado">
-    </p>
-
-    <p
-      id="rsvp-data"
-      class="centralizado">
-    </p>
+    <p id="rsvp-nome" class="centralizado dourado"></p>
+    <p id="rsvp-data" class="centralizado"></p>
 
     <form id="rsvp-form">
 
       <fieldset>
-
         <legend id="rsvp-pergunta"></legend>
 
         <label>
-
           <input
             type="radio"
             name="presenca"
             value="sim"
             required>
-
           Sim, estarei presente.
-
         </label>
 
         <label>
-
           <input
             type="radio"
             name="presenca"
             value="nao"
             required>
-
           Infelizmente, não poderei comparecer.
-
         </label>
-
       </fieldset>
 
       <div id="restricoes" hidden>
@@ -1916,75 +1331,38 @@ function criarPopupConfirmacao() {
         <fieldset>
 
           <legend>
-
-            Possui alguma alergia
-            ou restrição alimentar?
-
+            Possui alguma alergia ou restrição alimentar?
           </legend>
 
           <label>
-
-            <input
-              type="radio"
-              name="alergia"
-              value="nao">
-
+            <input type="radio" name="alergia" value="nao">
             Não.
-
           </label>
 
           <label>
-
-            <input
-              type="radio"
-              name="alergia"
-              value="mar">
-
+            <input type="radio" name="alergia" value="mar">
             Sim, a peixes ou frutos do mar.
-
           </label>
 
           <label>
-
-            <input
-              type="radio"
-              name="alergia"
-              value="outra">
-
+            <input type="radio" name="alergia" value="outra">
             Sim, outra restrição alimentar.
-
           </label>
 
           <label>
-
-            <input
-              type="radio"
-              name="alergia"
-              value="ambas">
-
+            <input type="radio" name="alergia" value="ambas">
             Sim, ambas.
-
           </label>
 
           <label>
-
-            <input
-              type="radio"
-              name="alergia"
-              value="privado">
-
+            <input type="radio" name="alergia" value="privado">
             Prefiro informar pessoalmente.
-
           </label>
 
-          <div
-            id="detalhe-restricao"
-            hidden>
+          <div id="detalhe-restricao" hidden>
 
             <label for="especificacao">
-
               Por gentileza, especifique.
-
             </label>
 
             <textarea
@@ -2000,66 +1378,37 @@ function criarPopupConfirmacao() {
         </fieldset>
 
         <p style="font-size:13px;color:#d5ad70">
-
-          As informações serão utilizadas
-          exclusivamente para a organização
-          do jantar.
-
+          As informações serão utilizadas exclusivamente
+          para a organização do jantar.
         </p>
 
       </div>
 
-      <p
-        id="rsvp-feedback"
-        role="status">
-      </p>
+      <p id="rsvp-feedback" role="status"></p>
 
       <button
         type="submit"
         class="botao-principal"
         id="rsvp-submit">
-
         REGISTRAR RESPOSTA
-
       </button>
 
     </form>
-
   `;
 
   document.body.appendChild(dialog);
 
   $('rsvp-close').onclick = () => {
-
-    if (!ocupado) {
-
-      dialog.close();
-
-    }
-
+    if (!ocupado) dialog.close();
   };
 
-  dialog.addEventListener(
-    'cancel',
-    e => {
+  dialog.addEventListener('cancel', e => {
+    if (ocupado) e.preventDefault();
+  });
 
-      if (ocupado) {
-
-        e.preventDefault();
-
-      }
-
-    }
-  );
-
-  dialog.addEventListener(
-    'close',
-    () => {
-
-      document.body.style.overflow = '';
-
-    }
-  );
+  dialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+  });
 
   $('rsvp-form').addEventListener(
     'change',
@@ -2070,60 +1419,41 @@ function criarPopupConfirmacao() {
     'submit',
     registrarConfirmacao
   );
-
 }
 
 function abrirConfirmacao(evento) {
-
   if (
     !autorizado ||
     ocupado ||
     emTransicao ||
     popupAberto()
-  ) {
-
-    return;
-
-  }
+  ) return;
 
   const dados = evento === 'taisan'
     ? dadosTaisan
     : dadosColacao;
 
-  if (
-    !dados ||
-    !dados.podeConfirmar
-  ) {
-
-    return;
-
-  }
+  if (!dados || !dados.podeConfirmar) return;
 
   eventoConfirmacao = evento;
 
-  const jantar =
-    evento === 'taisan';
+  const jantar = evento === 'taisan';
 
   $('rsvp-form').reset();
 
-  $('rsvp-heading').textContent =
-    jantar
-      ? 'Confirmação do jantar'
-      : 'Confirmação de presença';
+  $('rsvp-heading').textContent = jantar
+    ? 'Confirmação do jantar'
+    : 'Confirmação de presença';
 
-  $('rsvp-nome').textContent =
-    convidado.nome;
+  $('rsvp-nome').textContent = convidado.nome;
 
   $('rsvp-data').textContent =
-    dados.data +
-    ' · ' +
-    String(dados.horario || '')
-      .replace(':', 'h');
+    dados.data + ' · ' +
+    String(dados.horario || '').replace(':', 'h');
 
-  $('rsvp-pergunta').textContent =
-    jantar
-      ? 'Você estará presente no jantar?'
-      : 'Você estará presente na colação de grau?';
+  $('rsvp-pergunta').textContent = jantar
+    ? 'Você estará presente no jantar?'
+    : 'Você estará presente na colação de grau?';
 
   $('rsvp-feedback').textContent = '';
 
@@ -2131,24 +1461,17 @@ function abrirConfirmacao(evento) {
 
   $('rsvp-dialog').showModal();
 
-  document.body.style.overflow =
-    'hidden';
-
+  document.body.style.overflow = 'hidden';
 }
 
 function atualizarRestricoes() {
-
   const form = $('rsvp-form');
-
-  const sim =
-    form.elements.presenca.value === 'sim';
 
   const mostrar =
     eventoConfirmacao === 'taisan' &&
-    sim;
+    form.elements.presenca.value === 'sim';
 
-  $('restricoes').hidden =
-    !mostrar;
+  $('restricoes').hidden = !mostrar;
 
   const detalhe =
     mostrar &&
@@ -2156,25 +1479,16 @@ function atualizarRestricoes() {
       form.elements.alergia.value
     );
 
-  $('detalhe-restricao').hidden =
-    !detalhe;
+  $('detalhe-restricao').hidden = !detalhe;
 
-  form.querySelectorAll(
-    '[name="alergia"]'
-  ).forEach(campo => {
+  form.querySelectorAll('[name="alergia"]')
+    .forEach(campo => {
+      campo.disabled = !mostrar;
+      campo.required = mostrar;
+    });
 
-    campo.disabled = !mostrar;
-
-    campo.required = mostrar;
-
-  });
-
-  $('especificacao').required =
-    detalhe;
-
-  $('especificacao').disabled =
-    !detalhe;
-
+  $('especificacao').required = detalhe;
+  $('especificacao').disabled = !detalhe;
 }
 
 // ==========================================
@@ -2182,7 +1496,6 @@ function atualizarRestricoes() {
 // ==========================================
 
 async function registrarConfirmacao(e) {
-
   e.preventDefault();
 
   if (ocupado) return;
@@ -2191,62 +1504,35 @@ async function registrarConfirmacao(e) {
 
   const form = $('rsvp-form');
 
-  if (!form.reportValidity()) {
-
-    return;
-
-  }
+  if (!form.reportValidity()) return;
 
   const evento = eventoConfirmacao;
-
-  const jantar =
-    evento === 'taisan';
-
-  const presenca =
-    form.elements.presenca.value;
+  const jantar = evento === 'taisan';
+  const presenca = form.elements.presenca.value;
 
   const body = new URLSearchParams({
-
-    acao: jantar
-      ? 'confirmar_taisan'
-      : 'confirmar',
-
+    acao: jantar ? 'confirmar_taisan' : 'confirmar',
     token,
-
     presenca
-
   });
 
   if (jantar && presenca === 'sim') {
-
     body.set(
       'alergia',
       form.elements.alergia.value
     );
 
-    if (
-      !$('detalhe-restricao').hidden
-    ) {
-
-      const especificacao =
-        $('especificacao').value.trim();
+    if (!$('detalhe-restricao').hidden) {
+      const especificacao = $('especificacao').value.trim();
 
       if (!especificacao) {
-
         $('rsvp-feedback').textContent =
           'Especifique sua restrição alimentar.';
-
         return;
-
       }
 
-      body.set(
-        'especificacao',
-        especificacao
-      );
-
+      body.set('especificacao', especificacao);
     }
-
   }
 
   ocupado = true;
@@ -2258,16 +1544,10 @@ async function registrarConfirmacao(e) {
     'Registrando sua resposta…';
 
   try {
-
-    const antes =
-      await consultar(evento);
+    const antes = await consultar(evento);
 
     if (!antes || !antes.ok) {
-
-      throw new Error(
-        'Convite indisponível.'
-      );
-
+      throw Error('Convite indisponível.');
     }
 
     let resultado = antes;
@@ -2276,354 +1556,212 @@ async function registrarConfirmacao(e) {
       antes.situacao === 'Pendente' &&
       antes.podeConfirmar
     ) {
-
-      await fetch(
-        CONFIG_CONVITE.endpoint,
-        {
-          method: 'POST',
-          mode: 'no-cors',
-          credentials: 'omit',
-          body
-        }
-      ).catch(() => null);
-
-      // Confirma o registro consultando
-      // novamente o Apps Script.
+      fetch(CONFIG_CONVITE.endpoint, {
+        method: 'POST',
+        mode: 'no-cors',
+        credentials: 'omit',
+        body
+      }).catch(() => null);
 
       for (let i = 0; i < 8; i++) {
-
-        if (
-          resultado.situacao !== 'Pendente'
-        ) {
-
-          break;
-
-        }
+        if (resultado.situacao !== 'Pendente') break;
 
         await aguardar(1500);
 
         try {
-
-          const consulta =
-            await consultar(evento);
+          const consulta = await consultar(evento);
 
           if (consulta && consulta.ok) {
-
             resultado = consulta;
-
           }
-
         } catch (_) {}
-
       }
-
     }
 
-    if (
-      resultado.situacao === 'Pendente'
-    ) {
-
+    if (resultado.situacao === 'Pendente') {
       $('rsvp-feedback').textContent =
         resultado.prazoEncerrado
-
           ? 'O prazo de confirmação foi encerrado.'
-
           : 'Não foi possível verificar o registro. Tente novamente.';
 
       return;
-
     }
 
     if (jantar) {
-
       dadosTaisan = resultado;
-
     } else {
-
       dadosColacao = resultado;
-
     }
 
     $('rsvp-dialog').close();
 
-    // Atualiza apenas os botões.
-    // Não recarrega as fotografias ou artes.
-
     paginas.forEach((pagina, indice) => {
-
-      if (
-        pagina.tipo === 'rsvp-colacao' ||
-        pagina.tipo === 'rsvp-taisan'
-      ) {
-
-        atualizarControlesPagina(indice);
-
-      }
-
+      atualizarControlesPagina(indice);
     });
 
-    const atual =
-      elementosPaginas[paginaAtual];
-
-    if (atual) {
-
-      definirAtiva(
-        atual,
-        true
-      );
-
-    }
-
   } catch (erro) {
-
     console.error(erro);
 
     $('rsvp-feedback').textContent =
       'Não foi possível registrar a resposta. Tente novamente.';
 
   } finally {
-
     ocupado = false;
 
     $('rsvp-submit').disabled = false;
-
     $('rsvp-close').disabled = false;
-
   }
-
 }
 
 // ==========================================
-// 19. NAVEGAÇÃO POR DESLIZAMENTO
+// 19. DESLIZAMENTO NOS DOIS SENTIDOS
 // ==========================================
 
-root.addEventListener(
-  'touchstart',
-  e => {
+root.addEventListener('touchstart', e => {
+  toqueValido =
+    e.touches.length === 1 &&
+    !emTransicao &&
+    !popupAberto() &&
+    !e.target.closest('button,a');
 
-    toqueValido =
-      e.touches.length === 1 &&
-      !emTransicao &&
-      !popupAberto() &&
-      !e.target.closest('button,a');
+  if (!toqueValido) return;
 
-    if (!toqueValido) return;
+  toqueX = e.touches[0].clientX;
+  toqueY = e.touches[0].clientY;
 
-    toqueX =
-      e.touches[0].clientX;
+}, { passive: true });
 
-    toqueY =
-      e.touches[0].clientY;
+root.addEventListener('touchcancel', () => {
+  toqueValido = false;
+}, { passive: true });
 
-  },
-  { passive: true }
-);
+root.addEventListener('touchend', e => {
+  if (!toqueValido) return;
 
-root.addEventListener(
-  'touchcancel',
-  () => {
+  toqueValido = false;
 
-    toqueValido = false;
+  if (
+    !autorizado ||
+    emTransicao ||
+    popupAberto()
+  ) return;
 
-  },
-  { passive: true }
-);
+  const toque = e.changedTouches[0];
 
-root.addEventListener(
-  'touchend',
-  e => {
+  if (!toque) return;
 
-    if (!toqueValido) return;
+  const dx = toque.clientX - toqueX;
+  const dy = toque.clientY - toqueY;
 
-    toqueValido = false;
+  if (
+    Math.abs(dx) > 45 &&
+    Math.abs(dx) > Math.abs(dy) * 1.2
+  ) {
+    ultimoDeslize = Date.now();
 
-    if (
-      !autorizado ||
-      emTransicao ||
-      popupAberto()
-    ) {
-
-      return;
-
+    if (dx < 0) {
+      mostrarPagina(paginaAtual + 1);
+    } else {
+      mostrarPagina(paginaAtual - 1);
     }
-
-    const toque =
-      e.changedTouches[0];
-
-    if (!toque) return;
-
-    const dx =
-      toque.clientX - toqueX;
-
-    const dy =
-      toque.clientY - toqueY;
-
-    if (
-      Math.abs(dx) > 55 &&
-      Math.abs(dx) > Math.abs(dy) * 1.3
-    ) {
-
-      ultimoDeslize = Date.now();
-
-      mostrarPagina(
-
-        paginaAtual +
-        (dx < 0 ? 1 : -1)
-
-      );
-
-    }
-
-  },
-  { passive: true }
-);
-
-// ==========================================
-// 20. NAVEGAÇÃO PELO COMPUTADOR
-// ==========================================
-
-document.addEventListener(
-  'keydown',
-  e => {
-
-    if (
-      !autorizado ||
-      emTransicao ||
-      e.repeat ||
-      popupAberto()
-    ) {
-
-      return;
-
-    }
-
-    if (
-      e.target instanceof Element &&
-      e.target.closest(
-        'button,a,input,textarea,select'
-      )
-    ) {
-
-      return;
-
-    }
-
-    if (
-      e.key === 'ArrowRight' ||
-      e.key === 'PageDown'
-    ) {
-
-      e.preventDefault();
-
-      mostrarPagina(
-        paginaAtual + 1
-      );
-
-    }
-
-    if (
-      e.key === 'ArrowLeft' ||
-      e.key === 'PageUp'
-    ) {
-
-      e.preventDefault();
-
-      mostrarPagina(
-        paginaAtual - 1
-      );
-
-    }
-
   }
-);
+
+}, { passive: true });
+
+// ==========================================
+// 20. NAVEGAÇÃO POR TECLADO
+// ==========================================
+
+document.addEventListener('keydown', e => {
+  if (
+    !autorizado ||
+    emTransicao ||
+    popupAberto() ||
+    e.repeat
+  ) return;
+
+  if (
+    e.target instanceof Element &&
+    e.target.closest('input,textarea,select')
+  ) return;
+
+  if (['ArrowRight', 'PageDown'].includes(e.key)) {
+    e.preventDefault();
+
+    mostrarPagina(paginaAtual + 1);
+  }
+
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) {
+    e.preventDefault();
+
+    mostrarPagina(paginaAtual - 1);
+  }
+
+  if (e.key === 'Home') {
+    e.preventDefault();
+
+    mostrarPagina(0);
+  }
+
+  if (e.key === 'End') {
+    e.preventDefault();
+
+    mostrarPagina(paginas.length - 1);
+  }
+});
 
 // ==========================================
 // 21. CAPA E AVISOS
 // ==========================================
 
-function mostrarAviso(
-  texto,
-  tentarNovamente
-) {
-
-  const capa =
-    document.createElement('section');
-
+function mostrarAviso(texto, tentarNovamente) {
+  const capa = document.createElement('section');
   capa.className = 'pagina';
 
-  const img =
-    document.createElement('img');
-
+  const img = document.createElement('img');
   img.alt = 'Formatura Sofia Souza';
-
-  img.draggable = false;
 
   capa.appendChild(img);
 
-  const aviso =
-    document.createElement('div');
-
+  const aviso = document.createElement('div');
   aviso.className = 'aviso';
 
-  const p =
-    document.createElement('p');
-
+  const p = document.createElement('p');
   p.textContent = texto;
 
   aviso.appendChild(p);
 
   if (tentarNovamente) {
-
-    const b =
-      document.createElement('button');
+    const b = document.createElement('button');
 
     b.type = 'button';
-
-    b.textContent =
-      'Tentar novamente';
-
+    b.textContent = 'Tentar novamente';
     b.onclick = iniciar;
 
     aviso.appendChild(b);
-
   }
 
-  root.replaceChildren(
-    capa,
-    aviso
-  );
+  root.replaceChildren(capa, aviso);
 
-  resolverImagem(
-    caminhosArte(1),
-    'high'
-  ).then(imagem => {
+  resolverImagem(caminhosArte(1), 'high')
+    .then(imagem => {
+      if (!capa.isConnected) return;
 
-    if (!capa.isConnected) return;
+      img.src = imagem.src;
 
-    img.src = imagem.src;
-
-    if (
-      imagem.naturalWidth &&
-      imagem.naturalHeight
-    ) {
-
-      capa.style.aspectRatio =
-        imagem.naturalWidth +
-        ' / ' +
-        imagem.naturalHeight;
-
-    }
-
-  }).catch(() => null);
-
+      if (imagem.naturalWidth && imagem.naturalHeight) {
+        capa.style.aspectRatio =
+          imagem.naturalWidth + ' / ' + imagem.naturalHeight;
+      }
+    })
+    .catch(() => null);
 }
 
 // ==========================================
-// 22. VALIDAÇÃO E INICIALIZAÇÃO
+// 22. INICIALIZAÇÃO
 // ==========================================
 
 async function iniciar() {
-
   if (iniciando) return;
 
   iniciando = true;
@@ -2633,7 +1771,6 @@ async function iniciar() {
   const geracaoAtual = geracao;
 
   autorizado = false;
-
   emTransicao = false;
 
   dadosColacao = null;
@@ -2641,189 +1778,117 @@ async function iniciar() {
   convidado = null;
 
   paginaAtual = 0;
+  ultimoDeslize = 0;
 
   paginas = [];
-  elementosPaginas = [];
-  promessasPaginas = [];
+  elementos = [];
+  carregamentos = [];
 
-  palcoConvite = null;
-
-  avisoCarregamento = null;
+  palco = null;
+  navegacao = null;
 
   if (!tokenValido()) {
-
     mostrarAviso(
       'Utilize o link individual recebido para acessar seu convite.',
       false
     );
 
     iniciando = false;
-
     return;
-
   }
 
-  mostrarAviso(
-    'Validando seu convite…',
-    false
-  );
+  mostrarAviso('Validando seu convite…', false);
 
   try {
-
     if (modalidade === 'taisan') {
-
-      dadosTaisan =
-        await consultar('taisan');
+      dadosTaisan = await consultar('taisan');
 
       if (
         !dadosTaisan ||
         !dadosTaisan.ok ||
         dadosTaisan.grupo !== 'Somente Taisan'
       ) {
-
         mostrarAviso(
           'Convite inválido ou indisponível.',
           false
         );
 
         return;
-
       }
 
       convidado = dadosTaisan;
 
-      // Fotografia começa a carregar
-      // assim que o nome é identificado.
-
-      obterFoto(
-        convidado.nome
-      ).catch(() => null);
+      obterFoto(convidado.nome).catch(() => null);
 
     } else {
+      dadosColacao = await consultar('colacao');
 
-      dadosColacao =
-        await consultar('colacao');
-
-      if (
-        !dadosColacao ||
-        !dadosColacao.ok
-      ) {
-
+      if (!dadosColacao || !dadosColacao.ok) {
         mostrarAviso(
           'Convite inválido ou indisponível.',
           false
         );
 
         return;
-
       }
 
       convidado = dadosColacao;
 
-      // Não espera a consulta do jantar
-      // para iniciar o carregamento da foto.
+      obterFoto(convidado.nome).catch(() => null);
 
-      obterFoto(
-        convidado.nome
-      ).catch(() => null);
-
-      if (
-        dadosColacao.temTaisan === true
-      ) {
-
-        const jantar =
-          await consultar('taisan');
+      if (dadosColacao.temTaisan === true) {
+        const jantar = await consultar('taisan');
 
         if (
           !jantar ||
           !jantar.ok ||
-          normalizar(jantar.nome) !==
-          normalizar(convidado.nome)
+          normalizar(jantar.nome) !== normalizar(convidado.nome)
         ) {
-
-          throw new Error(
-            'Falha ao consultar o jantar.'
-          );
-
+          throw Error('Falha ao consultar o jantar.');
         }
 
         dadosTaisan = jantar;
-
       }
-
     }
 
-    if (geracaoAtual !== geracao) {
-
-      return;
-
-    }
+    if (geracaoAtual !== geracao) return;
 
     montarPaginas();
 
-    const palco =
-      construirPalco();
+    const novoPalco = construirPalco();
 
-    // Prepara primeiro a capa, a foto
-    // individual e a arte da mensagem.
+    const capaPronta = prepararPagina(0);
 
-    const capaPronta =
-      prepararPagina(0);
-
-    prepararPagina(1)
-      .catch(() => null);
-
-    prepararPagina(2)
-      .catch(() => null);
+    prepararPagina(1).catch(() => null);
+    prepararPagina(2).catch(() => null);
 
     await capaPronta;
 
-    if (geracaoAtual !== geracao) {
+    if (geracaoAtual !== geracao) return;
 
-      return;
-
-    }
-
-    // A capa de validação só é retirada
-    // quando a capa definitiva está pronta.
-
-    const primeira =
-      elementosPaginas[0];
+    const primeira = elementos[0];
 
     primeira.style.transition = 'none';
-
     primeira.style.zIndex = '2';
 
-    primeira.classList.add(
-      'visivel'
-    );
+    primeira.classList.add('visivel');
 
-    definirAtiva(
-      primeira,
-      true
-    );
+    definirAtiva(primeira, true);
 
-    root.replaceChildren(palco);
+    root.replaceChildren(novoPalco);
 
     autorizado = true;
-
     paginaAtual = 0;
 
+    atualizarNavegacao();
+
     requestAnimationFrame(() => {
-
       primeira.style.transition = '';
-
     });
 
-    // Carrega as outras páginas
-    // enquanto o convidado lê o convite.
-
-    carregarRestantes(
-      geracaoAtual
-    ).catch(() => null);
+    carregarRestantes(geracaoAtual).catch(() => null);
 
   } catch (erro) {
-
     console.error(erro);
 
     autorizado = false;
@@ -2834,11 +1899,8 @@ async function iniciar() {
     );
 
   } finally {
-
     iniciando = false;
-
   }
-
 }
 
 // ==========================================
@@ -2846,7 +1908,5 @@ async function iniciar() {
 // ==========================================
 
 criarPopupPresentes();
-
 criarPopupConfirmacao();
-
 iniciar();
