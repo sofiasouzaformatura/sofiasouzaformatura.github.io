@@ -2,13 +2,10 @@
 
 // ==========================================
 // FORMATURA — SOFIA SOUZA
-// ABERTURA CINEMATOGRÁFICA
-// OTIMIZAÇÃO DE FOTOGRAFIAS WEBP
+// ABERTURA CINEMATOGRÁFICA — VERSÃO 2
 // ==========================================
 
 (function () {
-
-  // Preserva as funções originais.
 
   const prepararOriginal = prepararPagina;
   const mostrarOriginal = mostrarPagina;
@@ -18,57 +15,50 @@
 
   const fotosOtimizadas = new Map();
 
-  let revelando = false;
+  const movimentoReduzido = matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
 
+  const TEMPO_REVELACAO = movimentoReduzido
+    ? 0
+    : 1400;
+
+  let revelando = false;
+  let aberturaSolicitada = false;
   let timerMensagem = null;
 
   // ========================================
-  // 1. PRIORIDADE PARA IMAGENS WEBP
+  // 1. PRIORIDADE PARA FOTOGRAFIAS WEBP
   // ========================================
 
   function priorizarWebP(caminhos) {
 
     const webp = caminhos.map(caminho =>
-
       caminho.replace(/\.[^.]+$/, '.webp')
-
     );
 
     return [...new Set([
-
       ...webp,
-
       ...caminhos
-
     ])];
 
   }
 
-  // Fotografias individuais.
-
   caminhosFotoIndividual = function (nome) {
 
-    const caminhos =
-      caminhosIndividualOriginal(nome);
-
-    return priorizarWebP(caminhos);
-
-  };
-
-  // Fotografia padrão da formanda.
-
-  caminhosFotoPadrao = function () {
-
     return priorizarWebP(
-
-      caminhosPadraoOriginal()
-
+      caminhosIndividualOriginal(nome)
     );
 
   };
 
-  // Evita carregar a mesma fotografia
-  // várias vezes simultaneamente.
+  caminhosFotoPadrao = function () {
+
+    return priorizarWebP(
+      caminhosPadraoOriginal()
+    );
+
+  };
 
   obterFoto = function (nome) {
 
@@ -80,16 +70,9 @@
 
     }
 
-    const promessa =
-      obterFotoOriginal(nome);
+    const promessa = obterFotoOriginal(nome);
 
-    fotosOtimizadas.set(
-
-      chave,
-
-      promessa
-
-    );
+    fotosOtimizadas.set(chave, promessa);
 
     promessa.catch(() => {
 
@@ -107,19 +90,13 @@
 
   };
 
-  // Pré-carregamento da fotografia padrão.
-  // Prioridade baixa para não prejudicar a capa.
-
   resolverImagem(
-
     caminhosFotoPadrao(),
-
     'low'
-
   ).catch(() => null);
 
   // ========================================
-  // 2. LIBERAÇÃO ANTECIPADA DA CAPA
+  // 2. CARREGAMENTO EM SEGUNDO PLANO
   // ========================================
 
   prepararPagina = function (indice) {
@@ -127,28 +104,17 @@
     const carregamento =
       prepararOriginal(indice);
 
-    // Durante a inicialização, a fotografia
-    // continua carregando sem bloquear
-    // a liberação do selo.
-
     if (
-
       indice === 1 &&
-
       !autorizado &&
-
       paginas[indice] &&
-
       paginas[indice].tipo === 'foto'
-
     ) {
 
       carregamento.catch(() => null);
 
       return Promise.resolve(
-
         elementos[indice]
-
       );
 
     }
@@ -158,19 +124,257 @@
   };
 
   // ========================================
-  // 3. ESTILOS DA ABERTURA CINEMATOGRÁFICA
+  // 3. ESTILOS DA NOVA ENTRADA
   // ========================================
 
-  const estilo =
-    document.createElement('style');
+  const estilo = document.createElement('style');
 
-  estilo.id =
-    'estilo-abertura-cinematografica';
+  estilo.id = 'estilo-abertura-cinematografica';
 
   estilo.textContent = `
 
-    /* Mantém a capa sempre visível
-       enquanto a fotografia carrega. */
+    /* =====================================
+       ENTRADA — DURANTE A VALIDAÇÃO
+       ===================================== */
+
+    #convite > .aviso.preparando {
+
+      display: none !important;
+
+    }
+
+    .intro-preparacao {
+
+      position: relative;
+
+      overflow: hidden;
+
+      isolation: isolate;
+
+      cursor: pointer;
+
+    }
+
+    /* Remove o reflexo anterior durante
+       a nova apresentação de entrada. */
+
+    .intro-preparacao > .reflexo-dourado {
+
+      display: none !important;
+
+    }
+
+    /* Monograma sobre a capa original. */
+
+    .intro-monograma {
+
+      position: absolute;
+
+      inset: 0;
+
+      z-index: 30;
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      justify-content: center;
+
+      overflow: hidden;
+
+      pointer-events: none;
+
+      background: radial-gradient(
+
+        ellipse at center,
+
+        rgba(40, 23, 16, .96),
+
+        rgba(12, 6, 5, .97) 80%
+
+      );
+
+      animation:
+
+        revelarEntrada 3.8s
+
+        cubic-bezier(.22, 1, .36, 1)
+
+        both;
+
+    }
+
+    .intro-monograma-letras {
+
+      color: #d5ad70;
+
+      font-family: Georgia, serif;
+
+      font-style: italic;
+
+      font-size: clamp(46px, 15vw, 76px);
+
+      letter-spacing: -5px;
+
+      line-height: 1.2;
+
+      text-shadow:
+
+        0 0 18px rgba(213,173,112,.20);
+
+      animation:
+
+        surgirMonograma 2.6s
+
+        ease both;
+
+    }
+
+    .intro-monograma-linha {
+
+      width: 86px;
+
+      height: 1px;
+
+      margin-top: 16px;
+
+      background: linear-gradient(
+
+        90deg,
+
+        transparent,
+
+        #c6a36b,
+
+        transparent
+
+      );
+
+      animation:
+
+        surgirMonograma 2.6s
+
+        ease both;
+
+    }
+
+    @keyframes surgirMonograma {
+
+      0% {
+
+        opacity: 0;
+
+        transform: translateY(7px);
+
+      }
+
+      25%, 65% {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+      }
+
+      100% {
+
+        opacity: 0;
+
+        transform: translateY(-4px);
+
+      }
+
+    }
+
+    @keyframes revelarEntrada {
+
+      0%, 18% {
+
+        opacity: 1;
+
+      }
+
+      35% {
+
+        opacity: .90;
+
+      }
+
+      65% {
+
+        opacity: .30;
+
+      }
+
+      100% {
+
+        opacity: 0;
+
+      }
+
+    }
+
+    /* Reflexo dourado durante a revelação. */
+
+    .intro-reflexo {
+
+      position: absolute;
+
+      inset: 0;
+
+      z-index: 29;
+
+      pointer-events: none;
+
+      overflow: hidden;
+
+      background: linear-gradient(
+
+        115deg,
+
+        transparent 30%,
+
+        rgba(213,173,112,.04) 43%,
+
+        rgba(245,215,160,.16) 50%,
+
+        rgba(213,173,112,.04) 57%,
+
+        transparent 70%
+
+      );
+
+      transform: translateX(-110%);
+
+      animation:
+
+        reflexoEntrada 3.4s
+
+        ease-in-out both;
+
+    }
+
+    @keyframes reflexoEntrada {
+
+      0%, 20% {
+
+        transform: translateX(-110%);
+
+      }
+
+      100% {
+
+        transform: translateX(110%);
+
+      }
+
+    }
+
+    /* =====================================
+       ABERTURA APÓS O TOQUE
+       ===================================== */
 
     .palco.revelando-convite
     .pagina[data-tipo="capa"].visivel {
@@ -181,8 +385,8 @@
 
     }
 
-    /* Aproximação cinematográfica.
-       O centro da aproximação é o selo. */
+    /* Aproximação mais lenta.
+       O centro permanece sobre o selo. */
 
     .palco
     .pagina[data-tipo="capa"] > img {
@@ -200,14 +404,13 @@
     .palco.revelando-convite
     .pagina[data-tipo="capa"] > img {
 
-      transform: scale(1.13);
+      transform: scale(1.16);
 
       will-change: transform;
 
     }
 
-    /* A iluminação acompanha a aproximação,
-       sem criar círculos ou bordas. */
+    /* Iluminação suave durante a abertura. */
 
     .luz-revelacao {
 
@@ -227,17 +430,19 @@
 
         ellipse at 48.5% 74.3%,
 
-        rgba(242, 212, 151, .22) 0%,
+        rgba(242,212,151,.23) 0%,
 
-        rgba(213, 173, 112, .15) 18%,
+        rgba(213,173,112,.16) 18%,
 
-        rgba(213, 173, 112, .07) 38%,
+        rgba(213,173,112,.07) 38%,
 
         transparent 72%
 
       );
 
-      transition: opacity 650ms ease;
+      transition:
+
+        opacity 1s ease;
 
     }
 
@@ -247,8 +452,6 @@
       opacity: 1;
 
     }
-
-    /* Reflexo delicado durante a abertura. */
 
     .luz-revelacao::before {
 
@@ -266,11 +469,11 @@
 
         transparent 25%,
 
-        rgba(231, 198, 139, .04) 40%,
+        rgba(231,198,139,.04) 40%,
 
-        rgba(249, 224, 173, .15) 50%,
+        rgba(249,224,173,.15) 50%,
 
-        rgba(231, 198, 139, .04) 60%,
+        rgba(231,198,139,.04) 60%,
 
         transparent 75%
 
@@ -307,8 +510,8 @@
 
     }
 
-    /* Mensagem discreta, somente se
-       a fotografia estiver demorando. */
+    /* Mantém a capa durante a espera.
+       Sem mensagens técnicas. */
 
     .mensagem-revelacao {
 
@@ -344,7 +547,7 @@
 
         transparent,
 
-        rgba(9, 5, 4, .75),
+        rgba(9,5,4,.75),
 
         transparent
 
@@ -352,7 +555,9 @@
 
       opacity: 0;
 
-      transition: opacity 350ms ease;
+      transition:
+
+        opacity 350ms ease;
 
     }
 
@@ -361,9 +566,6 @@
       opacity: 1;
 
     }
-
-    /* Durante a dissolução da capa,
-       a fotografia é revelada suavemente. */
 
     .palco.revelando-convite
     .pagina.capa-saindo {
@@ -374,9 +576,18 @@
 
     }
 
-    /* Não interfere nas demais páginas. */
+    /* =====================================
+       ACESSIBILIDADE
+       ===================================== */
 
     @media (prefers-reduced-motion: reduce) {
+
+      .intro-monograma,
+      .intro-reflexo {
+
+        display: none !important;
+
+      }
 
       .palco.revelando-convite
       .pagina[data-tipo="capa"] > img {
@@ -406,7 +617,173 @@
   document.head.appendChild(estilo);
 
   // ========================================
-  // 4. CAMADAS DA REVELAÇÃO
+  // 4. ANIMAÇÃO DURANTE A VALIDAÇÃO
+  // ========================================
+
+  function prepararEntrada() {
+
+    const aviso = root.querySelector(
+      ':scope > .aviso.preparando'
+    );
+
+    const capa = root.querySelector(
+      ':scope > .pagina'
+    );
+
+    if (!aviso || !capa || autorizado) {
+
+      return;
+
+    }
+
+    if (
+      capa.classList.contains('intro-preparacao')
+    ) {
+
+      return;
+
+    }
+
+    capa.classList.add('intro-preparacao');
+
+    const intro =
+      document.createElement('div');
+
+    intro.className =
+      'intro-monograma';
+
+    intro.setAttribute(
+      'aria-hidden',
+      'true'
+    );
+
+    intro.innerHTML = `
+
+      <div class="intro-monograma-letras">
+
+        SS
+
+      </div>
+
+      <div class="intro-monograma-linha"></div>
+
+    `;
+
+    const reflexo =
+      document.createElement('div');
+
+    reflexo.className =
+      'intro-reflexo';
+
+    reflexo.setAttribute(
+      'aria-hidden',
+      'true'
+    );
+
+    capa.append(
+      reflexo,
+      intro
+    );
+
+  }
+
+  // ========================================
+  // 5. TOQUE ANTECIPADO
+  // ========================================
+
+  root.addEventListener(
+
+    'click',
+
+    e => {
+
+      if (autorizado) return;
+
+      const capa =
+        e.target.closest('.intro-preparacao');
+
+      if (!capa) return;
+
+      if (e.target.closest('button,a')) {
+
+        return;
+
+      }
+
+      // O convidado não precisa tocar
+      // novamente após a validação.
+
+      aberturaSolicitada = true;
+
+    },
+
+    true
+
+  );
+
+  // Observa a substituição da capa
+  // inicial pela capa validada.
+
+  const observador = new MutationObserver(() => {
+
+    if (!autorizado) {
+
+      prepararEntrada();
+
+      // Se a validação falhar, não
+      // conserva a solicitação anterior.
+
+      const erro = root.querySelector(
+        ':scope > .aviso:not(.preparando)'
+      );
+
+      if (erro) {
+
+        aberturaSolicitada = false;
+
+      }
+
+      return;
+
+    }
+
+    if (
+      aberturaSolicitada &&
+      paginaAtual === 0 &&
+      !emTransicao &&
+      !revelando
+    ) {
+
+      aberturaSolicitada = false;
+
+      requestAnimationFrame(() => {
+
+        if (
+          autorizado &&
+          paginaAtual === 0 &&
+          !emTransicao
+        ) {
+
+          mostrarPagina(1);
+
+        }
+
+      });
+
+    }
+
+  });
+
+  observador.observe(root, {
+
+    childList: true
+
+  });
+
+  prepararEntrada();
+
+  // ========================================
+  // 6. CAMADAS DA ABERTURA
   // ========================================
 
   function criarCamadas(capa) {
@@ -418,11 +795,8 @@
       'luz-revelacao';
 
     luz.setAttribute(
-
       'aria-hidden',
-
       'true'
-
     );
 
     const mensagem =
@@ -432,29 +806,22 @@
       'mensagem-revelacao';
 
     mensagem.setAttribute(
-
       'role',
-
       'status'
-
     );
 
     mensagem.textContent =
 
-      'Um momento especial está prestes a ser revelado...';
+      'Uma conquista para compartilhar...';
 
     capa.append(
-
       luz,
-
       mensagem
-
     );
 
     return {
 
       luz,
-
       mensagem
 
     };
@@ -462,7 +829,7 @@
   }
 
   // ========================================
-  // 5. ABERTURA COM REVELAÇÃO
+  // 7. REVELAÇÃO CINEMATOGRÁFICA
   // ========================================
 
   mostrarPagina = async function (indice) {
@@ -487,16 +854,14 @@
 
       paginas[1].tipo === 'foto';
 
-    // Preserva integralmente a navegação
-    // das demais páginas.
+    // Todas as demais páginas continuam
+    // utilizando a programação original.
 
     if (!abrindoConvite) {
 
       return mostrarOriginal(indice);
 
     }
-
-    // Impede dois toques simultâneos.
 
     if (revelando) return;
 
@@ -523,36 +888,36 @@
 
     );
 
-    // ======================================
-    // 6. MENSAGEM SOMENTE SE NECESSÁRIO
-    // ======================================
+    // Mensagem discreta somente quando
+    // a fotografia realmente demora.
 
     timerMensagem = setTimeout(() => {
 
       if (
-
         revelando &&
-
         geracaoAtual === geracao
-
       ) {
 
         camadas.mensagem.classList.add(
-
           'aparecer'
-
         );
 
       }
 
-    }, 2200);
+    }, 2600);
 
     try {
 
-      // A fotografia continua carregando
-      // enquanto a animação é executada.
+      // A animação e o carregamento da
+      // fotografia acontecem simultaneamente.
 
-      await prepararOriginal(1);
+      await Promise.all([
+
+        prepararOriginal(1),
+
+        aguardar(TEMPO_REVELACAO)
+
+      ]);
 
       if (geracaoAtual !== geracao) {
 
@@ -563,33 +928,23 @@
       clearTimeout(timerMensagem);
 
       camadas.mensagem.classList.remove(
-
         'aparecer'
-
       );
-
-      // Libera a função original
-      // para realizar a dissolução da capa.
 
       emTransicao = false;
 
       palcoAtual.classList.remove(
-
         'em-transicao'
-
       );
 
-      // Usa a transição que já foi aprovada.
-      // Não cria uma nova página nem tela preta.
+      // Mantém a dissolução original
+      // que já foi aprovada.
 
       await mostrarOriginal(1);
 
     } catch (erro) {
 
       console.error(erro);
-
-      // Se a fotografia não puder ser carregada,
-      // mantém a capa original disponível.
 
       if (geracaoAtual === geracao) {
 
