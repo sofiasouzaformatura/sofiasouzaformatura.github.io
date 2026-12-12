@@ -77,10 +77,6 @@ html{scroll-behavior:auto}body{min-height:100svh;display:grid;place-items:center
 <label><input name="alergia" type="radio" value="ambas"/>Sim, ambas.</label>
 <label><input name="alergia" type="radio" value="privado"/>Prefiro informar pessoalmente.</label>
 <div hidden="" id="taisan-detail"><label for="taisan-spec">Por gentileza, especifique.</label><textarea id="taisan-spec" maxlength="500" name="especificacao" placeholder="Informe os alimentos ou ingredientes..." rows="3"></textarea></div></fieldset>
-<fieldset><legend>Pretende consumir bebidas alcoólicas durante o jantar?</legend>
-<label><input name="alcool" type="radio" value="sim"/>Sim.</label>
-<label><input name="alcool" type="radio" value="nao"/>Não.</label>
-<label><input name="alcool" type="radio" value="talvez"/>Ainda não sei.</label></fieldset>
 </div>
 <p style="font-size:13px;color:#d5ad70">As informações serão utilizadas exclusivamente para a organização do jantar.</p>
 <p aria-live="polite" id="taisan-feedback" role="status"></p>
@@ -141,7 +137,7 @@ function atualizarPerguntas(){
   const sim=tForm.elements.presenca.value==='sim';
   const detalhe=sim&&['mar','outra','ambas'].includes(tForm.elements.alergia.value);
   tEl('taisan-questions').hidden=!sim;tEl('taisan-detail').hidden=!detalhe;
-  for(const field of tForm.querySelectorAll('[name=alergia],[name=alcool]')){field.required=sim;field.disabled=!sim;}
+  for(const field of tForm.querySelectorAll('[name=alergia]')){field.required=sim;field.disabled=!sim;}
   tEl('taisan-spec').required=detalhe;tEl('taisan-spec').disabled=!detalhe;
 }
 tForm.addEventListener('change',atualizarPerguntas);
@@ -157,7 +153,7 @@ tForm.addEventListener('submit',async e=>{
   const presenca=tForm.elements.presenca.value;
   const body=new URLSearchParams({acao:'confirmar_taisan',token,presenca});
   if(presenca==='sim'){
-    body.set('alergia',tForm.elements.alergia.value);body.set('alcool',tForm.elements.alcool.value);
+    body.set('alergia',tForm.elements.alergia.value);
     if(!tEl('taisan-detail').hidden){const spec=tEl('taisan-spec').value.trim();if(!spec){tEl('taisan-feedback').textContent='Especifique a restrição alimentar.';return;}body.set('especificacao',spec);}
   }
   tBusy=true;tButton.disabled=true;tSubmit.disabled=true;tEl('taisan-close').disabled=true;
