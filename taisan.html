@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-modalidade="taisan">
+
 <head>
 
   <meta charset="UTF-8">
@@ -7,14 +8,24 @@
   <meta name="viewport"
     content="width=device-width, initial-scale=1">
 
-  <meta name="color-scheme" content="only light">
-  <meta name="theme-color" content="#100706">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme"
+    content="only light">
 
-  <title>Jantar de Formatura | Sofia Souza</title>
+  <meta name="theme-color"
+    content="#100706">
 
-  <meta property="og:type" content="website">
+  <meta name="robots"
+    content="noindex,nofollow">
+
+  <meta name="referrer"
+    content="no-referrer">
+
+  <title>
+    Jantar de Formatura | Sofia Souza
+  </title>
+
+  <meta property="og:type"
+    content="website">
 
   <meta property="og:title"
     content="Jantar de Formatura | Sofia Souza">
@@ -25,63 +36,113 @@
   <meta property="og:image"
     content="https://sofiasouzaformatura.github.io/preview-formatura.png">
 
+  <!-- CONEXÕES PRIORITÁRIAS -->
+
   <link rel="preconnect"
     href="https://script.google.com">
 
   <link rel="preconnect"
     href="https://script.googleusercontent.com">
 
+  <!-- CAPA PRIORITÁRIA -->
+
   <link rel="preload"
     as="image"
     href="./colacao-taisan/1.webp"
     fetchpriority="high">
 
+  <!-- PRÉ-CARREGAMENTO DOS CÓDIGOS -->
+
+  <link rel="preload"
+    as="script"
+    href="./convite.js?v=20261212.9">
+
+  <link rel="preload"
+    as="script"
+    href="./abertura.js?v=20261212.1">
+
+  <!-- PRESERVA A CAPA INICIAL -->
+
   <style>
 
     html, body {
+
       margin: 0;
+
       padding: 0;
+
       background: #100706;
+
     }
 
     #convite {
+
       position: relative;
+
       width: 100%;
+
       min-height: 100svh;
+
       margin: auto;
 
       background-image:
+
         url("./colacao-taisan/1.webp"),
+
         url("./colacao-taisan/1.png");
 
       background-size: 100% auto;
+
       background-repeat: no-repeat;
+
       background-position: center top;
+
     }
 
     #convite > .pagina {
+
       background-color: transparent;
+
     }
 
     #convite > .pagina > img:not([src]) {
+
       visibility: hidden;
+
     }
 
     #capa-imediata {
+
       display: block;
+
       width: 100%;
+
       height: auto;
+
     }
 
   </style>
 
+  <!-- CSS ORIGINAL APROVADO -->
+
   <link rel="stylesheet"
     href="./convite.css?v=20261212.9">
+
+  <!-- PROGRAMAÇÃO PRINCIPAL -->
 
   <script
     src="./convite.js?v=20261212.9"
     defer>
   </script>
+
+  <!-- NOVA ABERTURA CINEMATOGRÁFICA -->
+
+  <script
+    src="./abertura.js?v=20261212.1"
+    defer>
+  </script>
+
+  <!-- CONFIRMAÇÃO DE PRESENÇA -->
 
   <script
     src="./confirmacao.js?v=20261212.1"
@@ -95,14 +156,21 @@
   <main id="convite">
 
     <img
+
       id="capa-imediata"
+
       src="./colacao-taisan/1.webp"
+
       alt="Formatura Sofia Souza"
+
       loading="eager"
+
       fetchpriority="high"
+
       onerror="this.onerror=null;this.src='./colacao-taisan/1.png'">
 
   </main>
 
 </body>
+
 </html>
