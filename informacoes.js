@@ -126,3 +126,46 @@
   }
 
 })();
+
+// ==========================================
+// SOMENTE TAISAN — NOVA ARTE DA PÁGINA 4
+// ==========================================
+
+(function () {
+
+  const montarAnterior = montarPaginas;
+  const caminhosAnteriores = caminhosArte;
+
+  montarPaginas = function () {
+
+    montarAnterior();
+
+    if (modalidade !== 'taisan') return;
+
+    paginas[3] = {
+
+      tipo: 'cortesia',
+
+      arte: 'jantar-informacoes'
+
+    };
+
+  };
+
+  caminhosArte = function (numero) {
+
+    if (numero === 'jantar-informacoes') {
+
+      return [
+
+        'colacao-taisan/jantar-informacoes.webp'
+
+      ];
+
+    }
+
+    return caminhosAnteriores(numero);
+
+  };
+
+})();
