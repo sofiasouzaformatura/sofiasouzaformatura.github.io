@@ -2652,7 +2652,9 @@ function abrirConfirmacao(evento) {
 
     String(dados.horario || '')
 
-      .replace(':', 'h');
+      .replace(':', 'h') +
+
+    (dados.prazoConfirmacao ? ' · Confirme até ' + dados.prazoConfirmacao : '');
 
   $('rsvp-pergunta').textContent =
 
