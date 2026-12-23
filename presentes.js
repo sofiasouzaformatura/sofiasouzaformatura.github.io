@@ -54,7 +54,7 @@
 
   };
 
-  // ESTILO DA NOVA LISTA
+  // ESTILO DA LISTA DE PRESENTES
 
   const estilo = document.createElement('style');
 
@@ -88,45 +88,53 @@
     }
 
     .pedido-card {
-      background: #1a100c;
-      border: 1px solid #bfa16b;
-      border-radius: 10px;
-      margin: 18px 0;
-      padding: 12px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      margin: 26px 0;
+      padding: 0;
     }
 
-    .pedido-card img {
+    .pedido-arte {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      overflow: hidden;
+      border-radius: 7px 7px 0 0;
+    }
+
+    .pedido-arte img {
       display: block;
       width: 100%;
       height: auto;
-      border-radius: 7px;
-    }
-
-    .pedido-card h3 {
-      color: #f2e6d2;
-      font-size: 18px;
-      line-height: 1.4;
-      margin: 12px 0;
+      margin: 0;
+      padding: 0;
+      border: none;
+      pointer-events: none;
     }
 
     .pedido-valor {
       color: #efd397;
-      font-size: 25px;
+      font-size: 28px;
       font-weight: bold;
-      margin: 12px 0;
+      text-align: center;
+      margin: 16px 0;
     }
 
     .deferir-pedido,
     .voltar-presentes {
+      box-sizing: border-box;
       width: 100%;
-      padding: 13px;
+      padding: 14px;
       background: linear-gradient(
         180deg, #f6dc9b, #bd8b3c
       );
       border: 1px solid #d6b478;
-      border-radius: 22px;
+      border-radius: 24px;
       color: #140b07;
       font-family: Georgia, serif;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
     }
@@ -219,12 +227,14 @@
 
         card.innerHTML = `
 
-          <img
-            src="${PASTA}pedido-${numero}.png"
-            alt="${pedido[0]}"
-            loading="lazy">
+          <div class="pedido-arte">
 
-          <h3>${pedido[0]}</h3>
+            <img
+              src="${PASTA}pedido-${numero}.png"
+              alt="${pedido[0]}"
+              loading="lazy">
+
+          </div>
 
           <div class="pedido-valor">
             ${valor}
@@ -239,9 +249,6 @@
           </button>
 
         `;
-
-        card.querySelector('img').onclick =
-          () => selecionarPedido(indice);
 
         card.querySelector('button').onclick =
           () => selecionarPedido(indice);
@@ -310,7 +317,7 @@
 
   }
 
-  // COPIAR PIX COM VALOR LIVRE
+  // COPIAR PIX
 
   $('gift-copy').onclick = async function () {
 
@@ -354,6 +361,8 @@
 
   };
 
+  // RETORNAR À LISTA DE PRESENTES
+
   $('gift-dialog').addEventListener(
     'close',
     () => {
@@ -367,7 +376,7 @@
     }
   );
 
-  // BOTÃO NA NOVA ARTE
+  // BOTÃO ESCOLHA SEU PRESENTE
 
   adicionarControles = function (secao, pagina) {
 
@@ -416,59 +425,5 @@
     return nav;
 
   };
-
-})();
-
-// AJUSTE VISUAL DOS 16 PEDIDOS
-
-(function () {
-
-  const ajuste = document.createElement('style');
-
-  ajuste.textContent = `
-
-    .pedido-card {
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      padding: 0;
-      margin: 24px 0;
-    }
-
-    .pedido-card img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 2 / 1;
-      object-fit: cover;
-      object-position: center top;
-      border-radius: 7px 7px 0 0;
-      pointer-events: none;
-    }
-
-    .pedido-card h3 {
-      display: none;
-    }
-
-    .pedido-valor {
-      color: #efd397;
-      font-size: 28px;
-      font-weight: bold;
-      text-align: center;
-      margin: 16px 0;
-    }
-
-    .deferir-pedido {
-      width: 100%;
-      padding: 14px;
-      font-size: 15px;
-      font-weight: bold;
-      border-radius: 24px;
-    }
-
-  `;
-
-  document.head.appendChild(ajuste);
 
 })();
