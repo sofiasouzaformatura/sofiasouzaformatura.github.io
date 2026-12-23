@@ -418,3 +418,57 @@
   };
 
 })();
+
+// AJUSTE VISUAL DOS 16 PEDIDOS
+
+(function () {
+
+  const ajuste = document.createElement('style');
+
+  ajuste.textContent = `
+
+    .pedido-card {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+      margin: 24px 0;
+    }
+
+    .pedido-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 2 / 1;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 7px 7px 0 0;
+      pointer-events: none;
+    }
+
+    .pedido-card h3 {
+      display: none;
+    }
+
+    .pedido-valor {
+      color: #efd397;
+      font-size: 28px;
+      font-weight: bold;
+      text-align: center;
+      margin: 16px 0;
+    }
+
+    .deferir-pedido {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 24px;
+    }
+
+  `;
+
+  document.head.appendChild(ajuste);
+
+})();
