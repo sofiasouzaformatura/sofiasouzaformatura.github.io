@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-modalidade="simbolico">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1">
+
+  <meta name="color-scheme" content="only light">
+
+  <meta name="theme-color" content="#100706">
+
+  <meta name="robots" content="noindex,nofollow">
+
+  <meta name="referrer" content="no-referrer">
+
+  <title>Formatura em Direito | Sofia Souza</title>
+
+  <meta property="og:type" content="website">
+
+  <meta property="og:title"
+    content="Formatura em Direito | Sofia Souza">
+
+  <meta property="og:description"
+    content="Uma conquista especial que quero compartilhar com você.">
+
+  <meta property="og:image"
+    content="https://sofiasouzaformatura.github.io/preview-formatura.png">
+
+  <link rel="preload"
+    as="image"
+    href="./colacao-taisan/1.png"
+    fetchpriority="high">
+
+  <link rel="stylesheet"
+    href="./convite.css?v=20261212.9">
+
+  <style>
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #100706;
+    }
+
+    #convite {
+      position: relative;
+      width: 100%;
+      min-height: 100svh;
+      margin: auto;
+      background: #100706;
+    }
+
+    #capa-imediata {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    #convite > .pagina > img:not([src]) {
+      visibility: hidden;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <main id="convite">
+
+    <img
+      id="capa-imediata"
+      src="./colacao-taisan/1.png"
+      alt="Formatura Sofia Souza"
+      loading="eager"
+      fetchpriority="high">
+
+  </main>
+
+  <script>
+
+    // IMPEDE A CONSULTA DOS CONVITES OFICIAIS
+
+    (function () {
+
+      const url = new URL(location.href);
+
+      if (url.searchParams.has('token')) {
+
+        url.searchParams.delete('token');
+
+        history.replaceState(
+          history.state,
+          '',
+          url
+        );
+
+      }
+
+    })();
+
+  </script>
+
+  <script src="./convite.js?v=20261212.10"></script>
+
+  <script src="./abertura.js?v=20261212.3"></script>
+
+  <script src="./presentes.js?v=20261223.1"></script>
+
+  <script>
+
+    'use strict';
+
+    // ==========================================
+    // CONVIDADOS SIMBÓLICOS
+    // ==========================================
+
+    const SIMBOLICOS = {
+
+      'patricia': {
+        nome: 'Patrícia Anastacia',
+        vale: 'vale-saida',
+        fotos: [
+          'fotos/patricia-anastacia.webp.JPG',
+          'fotos/patricia-anastacia.webp',
+          'fotos/patricia-anastacia.JPG'
+        ]
+      },
+
+      'fernanda': {
+        nome: 'Fernanda Dias',
+        vale: 'vale-saida',
+        fotos: [
+          'fotos/fernanda-dias.webp',
+          'fotos/fernanda-dias.JPG'
+        ]
+      },
+
+      'sarah': {
+        nome: 'Sarah Santiago',
+        vale: 'vale-saida',
+        fotos: [
+          'fotos/sarah.webp',
+          'fotos/sarah.jpg'
+        ]
+      },
+
+      'ana-tereza': {
+        nome: 'Ana Tereza',
+        vale: 'vale-saida',
+        fotos: [
+          'fotos/sofia-beca.webp',
+          'fotos/sofia-beca.JPG'
+        ]
+      },
+
+      'cezar': {
+        nome: 'Cezar',
+        vale: 'vale-consultas',
+        fotos: [
+          'fotos/cezar.webp',
+          'fotos/cezar.JPG'
+        ]
+      },
+
+      'luana': {
+        nome: 'Luana',
+        vale: 'vale-consultas',
+        fotos: [
+          'fotos/luana-sousi.webp',
+          'fotos/luana-sousi.JPG'
+        ]
+      }
+
+    };
+
+    const identificador = (
+      new URLSearchParams(location.search)
+        .get('pessoa') || ''
+    ).toLowerCase().trim();
+
+    const pessoaSimbolica =
+      Object.prototype.hasOwnProperty.call(
+        SIMBOLICOS,
+        identificador
+      )
+        ? SIMBOLICOS[identificador]
+        : null;
+
+    // ==========================================
+    // IMAGENS INDIVIDUAIS
+    // ==========================================
+
+    caminhosFotoIndividual = function () {
+
+      return pessoaSimbolica
+        ? pessoaSimbolica.fotos
+        : [];
+
+    };
+
+    // ==========================================
+    // IMAGENS DOS VALES
+    // ==========================================
+
+    const caminhosAnteriores = caminhosArte;
+
+    caminhosArte = function (numero) {
+
+      if (numero === 'vale-saida') {
+
+        return [
+          'simbolicos/vale-saida.png'
+        ];
+
+      }
+
+      if (numero === 'vale-consultas') {
+
+        return [
+          'simbolicos/vale-consultas.png'
+        ];
+
+      }
+
+      return caminhosAnteriores(numero);
+
+    };
+
+    // ==========================================
+    // SEQUÊNCIA EXCLUSIVA DOS CONVITES
+    // ==========================================
+
+    montarPaginas = function () {
+
+      paginas = [
+
+        {
+          tipo: 'capa',
+          arte: 1
+        },
+
+        {
+          tipo: 'foto'
+        },
+
+        {
+          tipo: 'mensagem',
+          arte: 2
+        },
+
+        {
+          tipo: 'vale-simbolico',
+          arte: pessoaSimbolica.vale
+        },
+
+        {
+          tipo: 'presentes-novo',
+          arte: 'pedidos-formanda'
+        },
+
+        {
+          tipo: 'agradecimento',
+          arte: 12
+        }
+
+      ];
+
+    };
+
+    // ==========================================
+    // SEM CONFIRMAÇÕES OU CONSULTAS AO TAISAN
+    // ==========================================
+
+    paginaExigeValidacaoTaisan = function () {
+
+      return false;
+
+    };
+
+    // ==========================================
+    // ABERTURA DO CONVITE SIMBÓLICO
+    // ==========================================
+
+    iniciar = async function () {
+
+      if (iniciando) return;
+
+      if (!pessoaSimbolica) {
+
+        mostrarAviso(
+          'Utilize o seu link individual para acessar o convite.',
+          false
+        );
+
+        return;
+
+      }
+
+      iniciando = true;
+
+      geracao++;
+
+      const geracaoAtual = geracao;
+
+      autorizado = false;
+      emTransicao = false;
+      paginaAtual = 0;
+      ultimoDeslize = 0;
+
+      dadosColacao = null;
+      dadosTaisan = null;
+      jantarPrevisto = false;
+      consultaJantarPendente = null;
+
+      convidado = {
+        nome: pessoaSimbolica.nome,
+        grupo: 'Convite simbólico',
+        temTaisan: false
+      };
+
+      paginas = [];
+      elementos = [];
+      carregamentos = [];
+
+      palco = null;
+      navegacao = null;
+
+      mostrarAviso(
+        'Preparando um momento especial...',
+        false,
+        true
+      );
+
+      try {
+
+        montarPaginas();
+
+        const novoPalco = construirPalco();
+
+        const capaPronta = prepararPagina(0);
+
+        const fotoPronta = prepararPagina(1);
+
+        prepararPagina(2).catch(() => null);
+
+        await Promise.all([
+          capaPronta,
+          fotoPronta
+        ]);
+
+        if (geracaoAtual !== geracao) return;
+
+        const primeira = elementos[0];
+
+        primeira.style.transition = 'none';
+
+        primeira.style.zIndex = '2';
+
+        primeira.classList.add('visivel');
+
+        definirAtiva(primeira, true);
+
+        root.replaceChildren(novoPalco);
+
+        autorizado = true;
+
+        paginaAtual = 0;
+
+        atualizarNavegacao();
+
+        requestAnimationFrame(() => {
+
+          primeira.style.transition = '';
+
+        });
+
+        carregarRestantes(
+          geracaoAtual
+        ).catch(() => null);
+
+      } catch (erro) {
+
+        console.error(erro);
+
+        autorizado = false;
+
+        mostrarAviso(
+          'Não foi possível preparar o convite. Tente novamente.',
+          true
+        );
+
+      } finally {
+
+        iniciando = false;
+
+      }
+
+    };
+
+    iniciar();
+
+  </script>
+
+</body>
+
+</html>
