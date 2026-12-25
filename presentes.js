@@ -92,10 +92,10 @@
 
     .pedido-arte {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) min(39%, 132px);
+      grid-template-columns: minmax(0, 1fr) min(44%, 176px);
       align-items: center;
       gap: 4px;
-      min-height: 134px;
+      min-height: 155px;
       width: 100%;
       overflow: hidden;
       border: 1px solid #d6b478;
@@ -132,24 +132,13 @@
     }
 
     .pedido-ilustracao {
-      position: relative;
       align-self: end;
       width: 100%;
-      aspect-ratio: 112 / 116;
-      overflow: hidden;
-    }
-
-    .pedido-ilustracao img {
-      position: absolute;
-      display: block;
-      width: 207.143%;
-      max-width: none;
-      height: auto;
-      top: 0;
-      right: 0;
-      margin: 0;
-      padding: 0;
-      border: none;
+      aspect-ratio: 1;
+      background-image: url('./presentes/personagens.png?v=20261225.2');
+      background-repeat: no-repeat;
+      background-size: 400% 400%;
+      background-color: transparent;
       pointer-events: none;
     }
 
@@ -256,6 +245,11 @@
           ? 'Qualquer valor'
           : moeda(pedido[1]);
 
+        const coluna = indice % 4;
+        const linha = Math.floor(indice / 4);
+        const posicaoX = coluna * 100 / 3;
+        const posicaoY = linha * 100 / 3;
+
         const card = document.createElement(
           'article'
         );
@@ -273,14 +267,10 @@
               <h3 class="pedido-titulo"></h3>
             </div>
 
-            <div class="pedido-ilustracao" aria-hidden="true">
-              <img
-                src="${PASTA}pedido-${numero}.png"
-                alt=""
-                width="232"
-                height="145"
-                loading="${indice < 2 ? 'eager' : 'lazy'}"
-                decoding="async">
+            <div
+              class="pedido-ilustracao"
+              aria-hidden="true"
+              style="background-position: ${posicaoX}% ${posicaoY}%;">
             </div>
 
           </div>
