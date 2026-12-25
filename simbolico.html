@@ -9,11 +9,8 @@
     content="width=device-width, initial-scale=1">
 
   <meta name="color-scheme" content="only light">
-
   <meta name="theme-color" content="#100706">
-
   <meta name="robots" content="noindex,nofollow">
-
   <meta name="referrer" content="no-referrer">
 
   <title>Formatura em Direito | Sofia Souza</title>
@@ -82,8 +79,6 @@
 
   <script>
 
-    // IMPEDE A CONSULTA DOS CONVITES OFICIAIS
-
     (function () {
 
       const url = new URL(location.href);
@@ -108,15 +103,11 @@
 
   <script src="./abertura.js?v=20261212.3"></script>
 
-  <script src="./presentes.js?v=20261223.1"></script>
+  <script src="./presentes.js?v=20261224.2"></script>
 
   <script>
 
     'use strict';
-
-    // ==========================================
-    // CONVIDADOS SIMBÓLICOS
-    // ==========================================
 
     const SIMBOLICOS = {
 
@@ -190,10 +181,6 @@
         ? SIMBOLICOS[identificador]
         : null;
 
-    // ==========================================
-    // IMAGENS INDIVIDUAIS
-    // ==========================================
-
     caminhosFotoIndividual = function () {
 
       return pessoaSimbolica
@@ -201,10 +188,6 @@
         : [];
 
     };
-
-    // ==========================================
-    // IMAGENS DOS VALES
-    // ==========================================
 
     const caminhosAnteriores = caminhosArte;
 
@@ -229,10 +212,6 @@
       return caminhosAnteriores(numero);
 
     };
-
-    // ==========================================
-    // SEQUÊNCIA EXCLUSIVA DOS CONVITES
-    // ==========================================
 
     montarPaginas = function () {
 
@@ -271,19 +250,11 @@
 
     };
 
-    // ==========================================
-    // SEM CONFIRMAÇÕES OU CONSULTAS AO TAISAN
-    // ==========================================
-
     paginaExigeValidacaoTaisan = function () {
 
       return false;
 
     };
-
-    // ==========================================
-    // ABERTURA DO CONVITE SIMBÓLICO
-    // ==========================================
 
     iniciar = async function () {
 
