@@ -1,19 +1,10 @@
-
 'use strict';
-
-// ==========================================
-// FORMATURA — SOFIA SOUZA
-// ABERTURA CINEMATOGRÁFICA — VERSÃO 3
-// MONOGRAMA ORIGINAL DOURADO
-// ==========================================
 
 (function () {
 
   const prepararOriginal = prepararPagina;
   const mostrarOriginal = mostrarPagina;
   const caminhosIndividualOriginal = caminhosFotoIndividual;
-  const caminhosPadraoOriginal = caminhosFotoPadrao;
-  const obterFotoOriginal = obterFoto;
 
   const fotosOtimizadas = new Map();
 
@@ -27,52 +18,198 @@
   let aberturaSolicitada = false;
   let timerMensagem = null;
 
-  // ========================================
-  // 1. PRIORIDADE PARA FOTOGRAFIAS WEBP
-  // ========================================
+  // FOTOGRAFIAS PERSONALIZADAS
 
-  function priorizarWebP(caminhos) {
+  const fotosExatas = {
 
-    const webp = caminhos.map(caminho =>
-      caminho.replace(/\.[^.]+$/, '.webp')
-    );
+    'andrea almeida': ['andrea-almeida.webp'],
 
-    return [...new Set([...webp, ...caminhos])];
+    'aroldo mendes': [
+      'aroldo-mendes.webp',
+      'aroldo-mendes.JPG'
+    ],
+
+    'beatriz amorim': ['beatriz-amorim.webp'],
+
+    'cezar': [
+      'cezar.webp',
+      'cezar.JPG'
+    ],
+
+    'fernanda dias': [
+      'fernanda-dias.webp',
+      'fernanda-dias.JPG'
+    ],
+
+    'isabelle souza': ['isabelle-souza.webp'],
+    'isabelle lima': ['isabelle-souza.webp'],
+
+    'izzaura almeida': ['izzaura-almeida.webp'],
+
+    'jose almeida': ['jose-almeida.webp'],
+
+    'juliana oliveira': ['juliana-oliveira.webp'],
+
+    'luana': [
+      'luana-sousi.webp',
+      'luana-sousi.JPG'
+    ],
+
+    'luana sousi': [
+      'luana-sousi.webp',
+      'luana-sousi.JPG'
+    ],
+
+    'lucas souza': [
+      'lucas-souza.webp',
+      'lucas-souza.JPG'
+    ],
+
+    'maria denise ferreira': [
+      'maria-denise.webp',
+      'maria-denise.JPG'
+    ],
+
+    'maria denise': [
+      'maria-denise.webp',
+      'maria-denise.JPG'
+    ],
+
+    'milena maia': ['milena-maia.webp'],
+
+    'neyla andrade': ['neyla-andrade.jpeg'],
+
+    'patricia anastacia': [
+      'patricia-anastacia.webp.JPG'
+    ],
+
+    'pericles ferreira': [
+      'pericles-celeste.webp',
+      'pericles-celeste.jpg'
+    ],
+
+    'celeste maria ribeiro': [
+      'pericles-celeste.webp',
+      'pericles-celeste.jpg'
+    ],
+
+    'pericles e celeste': [
+      'pericles-celeste.webp',
+      'pericles-celeste.jpg'
+    ],
+
+    'rivanda mendonca': ['rivanda-mendonca.webp'],
+
+    'rogerio sousa': [
+      'rogerio-sousa.webp',
+      'rogerio-sousa.jpg'
+    ],
+
+    'rogerio souza': [
+      'rogerio-sousa.webp',
+      'rogerio-sousa.jpg'
+    ],
+
+    'sarah santiago': [
+      'sarah.webp',
+      'sarah.jpg'
+    ],
+
+    'sarah': [
+      'sarah.webp',
+      'sarah.jpg'
+    ]
+
+  };
+
+  function chaveFoto(nome) {
+
+    return normalizar(nome)
+      .replace(/\s+/g, ' ')
+      .trim();
 
   }
 
   caminhosFotoIndividual = function (nome) {
 
-    return priorizarWebP(
-      caminhosIndividualOriginal(nome)
-    );
+    const chave = chaveFoto(nome);
+
+    const arquivos = fotosExatas[chave];
+
+    if (arquivos) {
+
+      return arquivos.map(
+        arquivo => './fotos/' + arquivo
+      );
+
+    }
+
+    return caminhosIndividualOriginal(nome);
 
   };
 
   caminhosFotoPadrao = function () {
 
-    return priorizarWebP(
-      caminhosPadraoOriginal()
-    );
+    return [
+
+      './fotos/sofia-beca.webp',
+      './fotos/sofia-beca.JPG'
+
+    ];
 
   };
 
   obterFoto = function (nome) {
 
-    const chave = normalizar(nome);
+    const chave = chaveFoto(nome);
 
     if (fotosOtimizadas.has(chave)) {
+
       return fotosOtimizadas.get(chave);
+
     }
 
-    const promessa = obterFotoOriginal(nome);
+    const caminhos = caminhosFotoIndividual(nome);
+
+    const promessa = (async () => {
+
+      if (!caminhos.length) {
+
+        return resolverImagem(
+          caminhosFotoPadrao(),
+          'high'
+        );
+
+      }
+
+      try {
+
+        return await resolverImagem(
+          caminhos,
+          'high'
+        );
+
+      } catch (_) {
+
+        return resolverImagem(
+          caminhos.map(
+            c => c + '?v=20261225.3'
+          ),
+          'high'
+        );
+
+      }
+
+    })();
 
     fotosOtimizadas.set(chave, promessa);
 
     promessa.catch(() => {
 
       if (fotosOtimizadas.get(chave) === promessa) {
+
         fotosOtimizadas.delete(chave);
+
       }
 
     });
@@ -86,9 +223,7 @@
     'low'
   ).catch(() => null);
 
-  // ========================================
-  // 2. CARREGAMENTO EM SEGUNDO PLANO
-  // ========================================
+  // CARREGAMENTO EM SEGUNDO PLANO
 
   prepararPagina = function (indice) {
 
@@ -111,9 +246,7 @@
 
   };
 
-  // ========================================
-  // 3. PRÉ-CARREGAR MONOGRAMA ORIGINAL
-  // ========================================
+  // MONOGRAMA
 
   const imagemMonograma = new Image();
 
@@ -121,9 +254,7 @@
 
   imagemMonograma.fetchPriority = 'high';
 
-  // ========================================
-  // 4. ESTILOS
-  // ========================================
+  // ESTILOS DA ABERTURA
 
   const estilo = document.createElement('style');
 
@@ -132,139 +263,85 @@
   estilo.textContent = `
 
     .intro-preparacao {
-
       position: relative;
-
       overflow: hidden;
-
       isolation: isolate;
-
       cursor: pointer;
-
     }
 
     .intro-preparacao > .reflexo-dourado {
-
       display: none !important;
-
     }
 
-    /* MONOGRAMA ORIGINAL */
-
     .intro-monograma {
-
       position: absolute;
-
       inset: 0;
-
       z-index: 30;
-
       display: flex;
-
       flex-direction: column;
-
       align-items: center;
-
       justify-content: center;
-
       overflow: hidden;
-
       pointer-events: none;
 
       background: radial-gradient(
-
         ellipse at center,
-
         rgba(40, 23, 16, .96),
-
         rgba(12, 6, 5, .97) 80%
-
       );
 
       animation:
-
         revelarEntrada 3.8s
-
         cubic-bezier(.22, 1, .36, 1)
-
         both;
-
     }
 
     .intro-monograma-logo {
-
       display: block;
-
       width: clamp(130px, 43vw, 190px);
-
       max-width: 65%;
-
       height: auto;
-
       object-fit: contain;
 
       filter: drop-shadow(
-
         0 0 12px rgba(213,173,112,.23)
-
       );
 
       animation:
-
         surgirMonograma 2.8s ease both;
-
     }
 
     .intro-monograma-linha {
-
       width: 86px;
-
       height: 1px;
-
       margin-top: 18px;
 
       background: linear-gradient(
-
         90deg,
-
         transparent,
-
         #c6a36b,
-
         transparent
-
       );
 
       animation:
-
         surgirMonograma 2.8s ease both;
-
     }
 
     @keyframes surgirMonograma {
 
       0% {
-
         opacity: 0;
-
         transform: translateY(7px) scale(.94);
-
       }
 
       25%, 65% {
-
         opacity: 1;
-
         transform: translateY(0) scale(1);
-
       }
 
       100% {
-
         opacity: 0;
-
         transform: translateY(-4px) scale(1.02);
-
       }
 
     }
@@ -272,94 +349,61 @@
     @keyframes revelarEntrada {
 
       0%, 18% {
-
         opacity: 1;
-
       }
 
       35% {
-
         opacity: .90;
-
       }
 
       65% {
-
         opacity: .30;
-
       }
 
       100% {
-
         opacity: 0;
-
       }
 
     }
 
-    /* REFLEXO DOURADO */
-
     .intro-reflexo {
-
       position: absolute;
-
       inset: 0;
-
       z-index: 29;
-
       pointer-events: none;
-
       overflow: hidden;
 
       background: linear-gradient(
-
         115deg,
-
         transparent 30%,
-
         rgba(213,173,112,.04) 43%,
-
         rgba(245,215,160,.16) 50%,
-
         rgba(213,173,112,.04) 57%,
-
         transparent 70%
-
       );
 
       transform: translateX(-110%);
 
       animation:
-
         reflexoEntrada 3.4s ease-in-out both;
-
     }
 
     @keyframes reflexoEntrada {
 
       0%, 20% {
-
         transform: translateX(-110%);
-
       }
 
       100% {
-
         transform: translateX(110%);
-
       }
 
     }
 
-    /* APROXIMAÇÃO DO SELO */
-
     .palco.revelando-convite
     .pagina[data-tipo="capa"].visivel {
-
       visibility: visible;
-
       overflow: hidden;
-
     }
 
     .palco
@@ -368,203 +412,129 @@
       transform-origin: 48.5% 74.3%;
 
       transition:
-
         transform 1.8s
-
         cubic-bezier(.16, 1, .3, 1);
-
     }
 
     .palco.revelando-convite
     .pagina[data-tipo="capa"] > img {
-
       transform: scale(1.16);
-
       will-change: transform;
-
     }
 
-    /* LUZ DOURADA */
-
     .luz-revelacao {
-
       position: absolute;
-
       inset: 0;
-
       z-index: 18;
-
       overflow: hidden;
-
       pointer-events: none;
-
       opacity: 0;
 
       background: radial-gradient(
-
         ellipse at 48.5% 74.3%,
-
         rgba(242,212,151,.23) 0%,
-
         rgba(213,173,112,.16) 18%,
-
         rgba(213,173,112,.07) 38%,
-
         transparent 72%
-
       );
 
       transition: opacity 1s ease;
-
     }
 
     .palco.revelando-convite
     .luz-revelacao {
-
       opacity: 1;
-
     }
 
     .luz-revelacao::before {
-
       content: '';
-
       position: absolute;
-
       inset: 0;
-
       opacity: .6;
 
       background: linear-gradient(
-
         115deg,
-
         transparent 25%,
-
         rgba(231,198,139,.04) 40%,
-
         rgba(249,224,173,.15) 50%,
-
         rgba(231,198,139,.04) 60%,
-
         transparent 75%
-
       );
 
       transform: translateX(-100%);
-
     }
 
     .palco.revelando-convite
     .luz-revelacao::before {
 
       animation:
-
         reflexoRevelacao 2.2s
-
         ease-in-out infinite;
-
     }
 
     @keyframes reflexoRevelacao {
 
       0% {
-
         transform: translateX(-100%);
-
       }
 
       80%, 100% {
-
         transform: translateX(100%);
-
       }
 
     }
 
     .mensagem-revelacao {
-
       position: absolute;
-
       left: 8%;
-
       right: 8%;
-
       bottom: 3%;
-
       z-index: 25;
-
       padding: 12px 8px;
-
       color: #eacb90;
-
       font-family: Georgia, serif;
-
       font-size: clamp(12px, 3vw, 15px);
-
       font-style: italic;
-
       line-height: 1.5;
-
       text-align: center;
-
       pointer-events: none;
 
       background: linear-gradient(
-
         90deg,
-
         transparent,
-
         rgba(9,5,4,.75),
-
         transparent
-
       );
 
       opacity: 0;
-
       transition: opacity 350ms ease;
-
     }
 
     .mensagem-revelacao.aparecer {
-
       opacity: 1;
-
     }
 
     .palco.revelando-convite
     .pagina.capa-saindo {
-
       opacity: 0;
-
       transform: scale(1.035);
-
     }
 
     @media (prefers-reduced-motion: reduce) {
 
       .intro-monograma,
       .intro-reflexo {
-
         display: none !important;
-
       }
 
       .palco.revelando-convite
       .pagina[data-tipo="capa"] > img {
-
         transform: none;
-
         transition: none;
-
       }
 
       .luz-revelacao::before {
-
         animation: none !important;
-
       }
 
     }
@@ -573,9 +543,7 @@
 
   document.head.appendChild(estilo);
 
-  // ========================================
-  // 5. ANIMAÇÃO DURANTE A VALIDAÇÃO
-  // ========================================
+  // ANIMAÇÃO DURANTE A VALIDAÇÃO
 
   function prepararEntrada() {
 
@@ -606,15 +574,10 @@
     intro.innerHTML = `
 
       <img
-
         class="intro-monograma-logo"
-
         src="./fotos/monograma-ss.png"
-
         alt=""
-
         loading="eager"
-
         fetchpriority="high">
 
       <div class="intro-monograma-linha"></div>
@@ -631,9 +594,7 @@
 
   }
 
-  // ========================================
-  // 6. TOQUE ANTECIPADO
-  // ========================================
+  // TOQUE ANTECIPADO
 
   root.addEventListener(
 
@@ -661,9 +622,7 @@
 
   );
 
-  // ========================================
-  // 7. ACOMPANHAMENTO DA VALIDAÇÃO
-  // ========================================
+  // ACOMPANHAMENTO DA VALIDAÇÃO
 
   const observador = new MutationObserver(() => {
 
@@ -676,7 +635,9 @@
       );
 
       if (erro) {
+
         aberturaSolicitada = false;
+
       }
 
       return;
@@ -716,9 +677,7 @@
 
   prepararEntrada();
 
-  // ========================================
-  // 8. CAMADAS DA REVELAÇÃO
-  // ========================================
+  // CAMADAS DA REVELAÇÃO
 
   function criarCamadas(capa) {
 
@@ -746,9 +705,7 @@
 
   }
 
-  // ========================================
-  // 9. REVELAÇÃO CINEMATOGRÁFICA
-  // ========================================
+  // REVELAÇÃO CINEMATOGRÁFICA
 
   mostrarPagina = async function (indice) {
 
@@ -773,7 +730,9 @@
       paginas[1].tipo === 'foto';
 
     if (!abrindoConvite) {
+
       return mostrarOriginal(indice);
+
     }
 
     if (revelando) return;
@@ -821,7 +780,9 @@
       ]);
 
       if (geracaoAtual !== geracao) {
+
         return;
+
       }
 
       clearTimeout(timerMensagem);
@@ -863,7 +824,9 @@
       revelando = false;
 
       if (geracaoAtual === geracao) {
+
         emTransicao = false;
+
       }
 
     }
