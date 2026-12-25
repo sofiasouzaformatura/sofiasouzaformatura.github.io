@@ -9,8 +9,6 @@
   const controlesOriginal = adicionarControles;
   const navegacaoOriginal = criarNavegacao;
 
-  // VALORES DOS PRESENTES
-
   PRESENTES.forEach((pedido, i) => {
     pedido[1] = i === 15
       ? null
@@ -18,8 +16,6 @@
         ? 1000
         : 100 + i * 50;
   });
-
-  // RETIRAR AS DUAS PÁGINAS ANTIGAS
 
   montarPaginas = function () {
 
@@ -53,8 +49,6 @@
     return caminhosOriginal(numero);
 
   };
-
-  // ESTILO DA LISTA DE PRESENTES
 
   const estilo = document.createElement('style');
 
@@ -97,17 +91,62 @@
     }
 
     .pedido-arte {
-      display: block;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(39%, 132px);
+      align-items: center;
+      gap: 4px;
+      min-height: 134px;
       width: 100%;
-      aspect-ratio: 2 / 1;
       overflow: hidden;
-      border-radius: 7px 7px 0 0;
+      border: 1px solid #d6b478;
+      border-radius: 9px;
+      background: #1a100b;
     }
 
-    .pedido-arte img {
-      display: block;
+    .pedido-texto {
+      min-width: 0;
+      padding: 12px 0 12px 12px;
+    }
+
+    .pedido-numero {
+      display: inline-block;
+      color: #fff0d4;
+      background: #6e1317;
+      border: 1px solid #d6b478;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-family: Arial, sans-serif;
+      font-size: clamp(10px, 3vw, 12px);
+      font-weight: bold;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .pedido-titulo {
+      margin: 8px 0 0;
+      color: #f2e6d2;
+      font-size: clamp(16px, 4.3vw, 20px);
+      line-height: 1.25;
+      font-weight: normal;
+      overflow-wrap: break-word;
+    }
+
+    .pedido-ilustracao {
+      position: relative;
+      align-self: end;
       width: 100%;
+      aspect-ratio: 112 / 116;
+      overflow: hidden;
+    }
+
+    .pedido-ilustracao img {
+      position: absolute;
+      display: block;
+      width: 207.143%;
+      max-width: none;
       height: auto;
+      top: 0;
+      right: 0;
       margin: 0;
       padding: 0;
       border: none;
@@ -158,8 +197,6 @@
   `;
 
   document.head.appendChild(estilo);
-
-  // ABRIR A LISTA DE PRESENTES
 
   function abrirCatalogo() {
 
@@ -229,10 +266,22 @@
 
           <div class="pedido-arte">
 
-            <img
-              src="${PASTA}pedido-${numero}.png"
-              alt="${pedido[0]}"
-              loading="lazy">
+            <div class="pedido-texto">
+              <span class="pedido-numero">
+                PEDIDO Nº ${numero}
+              </span>
+              <h3 class="pedido-titulo"></h3>
+            </div>
+
+            <div class="pedido-ilustracao" aria-hidden="true">
+              <img
+                src="${PASTA}pedido-${numero}.png"
+                alt=""
+                width="232"
+                height="145"
+                loading="${indice < 2 ? 'eager' : 'lazy'}"
+                decoding="async">
+            </div>
 
           </div>
 
@@ -250,6 +299,10 @@
 
         `;
 
+        card.querySelector(
+          '.pedido-titulo'
+        ).textContent = pedido[0];
+
         card.querySelector('button').onclick =
           () => selecionarPedido(indice);
 
@@ -265,8 +318,6 @@
     document.body.style.overflow = 'hidden';
 
   }
-
-  // ABRIR O PIX SEM FECHAR A LISTA
 
   function selecionarPedido(indice) {
 
@@ -317,8 +368,6 @@
 
   }
 
-  // COPIAR PIX
-
   $('gift-copy').onclick = async function () {
 
     const campo = $('gift-value');
@@ -361,8 +410,6 @@
 
   };
 
-  // RETORNAR À LISTA DE PRESENTES
-
   $('gift-dialog').addEventListener(
     'close',
     () => {
@@ -375,8 +422,6 @@
 
     }
   );
-
-  // BOTÃO ESCOLHA SEU PRESENTE
 
   adicionarControles = function (secao, pagina) {
 
@@ -394,8 +439,6 @@
     }
 
   };
-
-  // ATALHO VISÍVEL DURANTE O CONVITE
 
   criarNavegacao = function () {
 
